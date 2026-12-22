@@ -22,6 +22,11 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.google.mlkit.vision.documentscanner.*
 import java.io.File
+import android.content.ClipData
+import android.content.ClipboardManager
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlinx.coroutines.*
@@ -38,7 +43,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun load() = dir.listFiles()?.sortedByDescending { it.lastModified() } ?: emptyList()
+    private fun load() = dir.walk().filter { it.isFile && it.extension == "pdf" }
+        .sortedByDescending { it.lastModified() }.toList()
+
+    private fun folders() = dir.listFiles()?.filter { it.isDirectory }?.map { it.name }?.sorted() ?: emptyList()
+
+    private fun textFile(f: File) = File(File(filesDir, "text").apply { mkdirs() }, f.nameWithoutExtension + ".txt")
 
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
 
@@ -60,6 +70,11 @@ class MainActivity : ComponentActivity() {
         var renaming by remember { mutableStateOf<File?>(null) }
         var deleting by remember { mutableStateOf<File?>(null) }
         val scope = rememberCoroutineScope()
+        var folder by remember { mutableStateOf("") }
+        var newFolder by remember { mutableStateOf<String?>(null) }
+        var moving by remember { mutableStateOf<File?>(null) }
+        var result by remember { mutableStateOf<String?>(null) }
+        var busy by remember { mutableStateOf(false) }
 
         val launcher = rememberLauncherForActivityResult(
             ActivityResultContracts.StartIntentSenderForResult()
@@ -71,7 +86,7 @@ class MainActivity : ComponentActivity() {
                     withContext(Dispatchers.IO) {
                         val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
                         contentResolver.openInputStream(uri)!!.use { input ->
-                            File(dir, "Scan_$stamp.pdf").outputStream().use { input.copyTo(it) }
+                            File(File(dir, folder), "Scan_$stamp.pdf").outputStream().use { input.copyTo(it) }
                         }
                     }
                     docs = load()
@@ -100,13 +115,23 @@ class MainActivity : ComponentActivity() {
                 OutlinedTextField(query, { query = it }, singleLine = true,
                     label = { Text("Search") },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
-                val shown = docs.filter { it.name.contains(query, ignoreCase = true) }
+                LazyRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(listOf("") + folders()) { f ->
+                        FilterChip(folder == f, { folder = f }, { Text(f.ifEmpty { "Shob" }) })
+                    }
+                    item { AssistChip({ newFolder = "" }, { Text("+ Folder") }) }
+                }
+                val shown = docs.filter {
+                    (folder.isEmpty() || it.parentFile?.name == folder) &&
+                    (it.name.contains(query, true) ||
+                        textFile(it).let { t -> t.exists() && t.readText().contains(query, true) })
+                }
                 if (shown.isEmpty()) Box(Modifier.fillMaxSize(), Alignment.Center) {
                     Text("Kono document nei")
                 }
                 LazyColumn(contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 96.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(shown, key = { it.name }) { file ->
+                    items(shown, key = { it.path }) { file ->
                         ElevatedCard(Modifier.fillMaxWidth()
                             .clickable { send(file, Intent.ACTION_VIEW) }) {
                             Column(Modifier.padding(16.dp, 12.dp)) {
@@ -116,7 +141,19 @@ class MainActivity : ComponentActivity() {
                                     style = MaterialTheme.typography.bodySmall)
                                 Row {
                                     TextButton({ send(file, Intent.ACTION_SEND) }) { Text("Share") }
+                                    TextButton({
+                                        busy = true
+                                        scope.launch {
+                                            try {
+                                                result = withContext(Dispatchers.IO) {
+                                                    ocr(applicationContext, file).also { textFile(file).writeText(it) }
+                                                }
+                                            } catch (e: Exception) { toast("OCR hoy ni") }
+                                            busy = false
+                                        }
+                                    }) { Text("OCR") }
                                     TextButton({ renaming = file }) { Text("Rename") }
+                                    TextButton({ moving = file }) { Text("Move") }
                                     TextButton({ deleting = file }) { Text("Delete") }
                                 }
                             }
@@ -124,6 +161,55 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        }
+
+        if (busy) AlertDialog(onDismissRequest = {}, confirmButton = {},
+            title = { Text("Lekha porchi...") }, text = { LinearProgressIndicator() })
+
+        result?.let { text ->
+            AlertDialog(
+                onDismissRequest = { result = null },
+                title = { Text("OCR") },
+                text = { Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
+                    Text(text.ifEmpty { "Kono lekha paoa jay ni" }) } },
+                confirmButton = { TextButton({
+                    getSystemService(ClipboardManager::class.java)
+                        .setPrimaryClip(ClipData.newPlainText("OCR", text))
+                    toast("Copy hoyeche")
+                }) { Text("Copy") } },
+                dismissButton = { TextButton({
+                    startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND)
+                        .setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Share"))
+                }) { Text("Share") } }
+            )
+        }
+
+        newFolder?.let { name ->
+            AlertDialog(
+                onDismissRequest = { newFolder = null },
+                title = { Text("Notun folder") },
+                text = { OutlinedTextField(name, { newFolder = it }, singleLine = true) },
+                confirmButton = { TextButton({
+                    val clean = name.replace("/", "_").replace(".", "_").trim()
+                    if (clean.isNotEmpty()) { File(dir, clean).mkdirs(); folder = clean }
+                    newFolder = null
+                }) { Text("Create") } }
+            )
+        }
+
+        moving?.let { file ->
+            AlertDialog(
+                onDismissRequest = { moving = null }, confirmButton = {},
+                title = { Text("Kothay niben?") },
+                text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+                    (listOf("") + folders()).forEach { f ->
+                        TextButton({
+                            file.renameTo(File(File(dir, f), file.name))
+                            docs = load(); moving = null
+                        }) { Text(f.ifEmpty { "Kono folder na" }) }
+                    }
+                } }
+            )
         }
 
         renaming?.let { file ->
@@ -134,9 +220,11 @@ class MainActivity : ComponentActivity() {
                 text = { OutlinedTextField(name, { name = it }, singleLine = true) },
                 confirmButton = { TextButton({
                     val clean = name.replace("/", "_").trim()
-                    val target = File(dir, "$clean.pdf")
-                    if (clean.isEmpty() || target.exists() || !file.renameTo(target))
+                    val target = File(file.parentFile, "$clean.pdf")
+                    val oldText = textFile(file)
+                    if (clean.isEmpty() || load().any { it.nameWithoutExtension == clean } || !file.renameTo(target))
                         toast("Ei naam deya jabe na")
+                    else oldText.renameTo(textFile(target))
                     docs = load(); renaming = null
                 }) { Text("Save") } }
             )
@@ -148,7 +236,7 @@ class MainActivity : ComponentActivity() {
                 title = { Text("Delete korben?") },
                 text = { Text(file.name) },
                 confirmButton = { TextButton({
-                    file.delete(); docs = load(); deleting = null
+                    textFile(file).delete(); file.delete(); docs = load(); deleting = null
                 }) { Text("Delete") } },
                 dismissButton = { TextButton({ deleting = null }) { Text("Cancel") } }
             )
