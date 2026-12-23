@@ -10,7 +10,7 @@ android {
         applicationId = "com.example.docscan"
         minSdk = 24
         targetSdk = 35
-        versionCode = 17
+        versionCode = 18
         versionName = "2.7-test"
     }
     buildFeatures { compose = true }

@@ -30,9 +30,9 @@ fun Splash() {
     AnimatedVisibility(show, Modifier.zIndex(1f), enter = EnterTransition.None, exit = fadeOut(tween(400))) {
         Surface(Modifier.fillMaxSize()) {
             Box(Modifier.safeDrawingPadding()) {
-                Text("CamDoc", Modifier.align(Alignment.Center).pop(), fontSize = 40.sp,
+                Text("Cam Doc", Modifier.align(Alignment.Center).pop(), fontSize = 40.sp,
                     color = MaterialTheme.colorScheme.primary)
-                Text("from\nMUSK", Modifier.align(Alignment.BottomCenter).padding(bottom = androidx.compose.ui.unit.Dp(32f)),
+                Text("created by\nMUSK", Modifier.align(Alignment.BottomCenter).padding(bottom = androidx.compose.ui.unit.Dp(32f)),
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center, letterSpacing = 3.sp)
             }
         }

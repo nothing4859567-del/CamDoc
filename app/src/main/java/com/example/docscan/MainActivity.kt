@@ -182,7 +182,7 @@ class MainActivity : ComponentActivity() {
         }
         Column(Modifier.padding(horizontal = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("CamDoc", Modifier.weight(1f).padding(vertical = 12.dp),
+                Text("Cam Doc", Modifier.weight(1f).padding(vertical = 12.dp),
                     style = MaterialTheme.typography.headlineMedium)
                 TextButton({ startActivity(Intent(this@MainActivity, MoreActivity::class.java)) }) { Text("Manage") }
             }
