@@ -32,7 +32,7 @@ class PdfToolsActivity : ComponentActivity() {
     private var tool = ""
     private var result: File? = null
 
-    private val pick = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) {
+    private val pick = registerForActivityResult(GalleryPick()) {
         if (it.isNotEmpty()) run(it)
     }
     private val save = registerForActivityResult(
@@ -145,7 +145,7 @@ class PdfToolsActivity : ComponentActivity() {
             val r = runCatching { convert(uris) }
             runOnUiThread {
                 busy = false
-                r.onSuccess { result = it; save.launch(it.name) }
+                r.onSuccess { deliver(it) }
                     .onFailure { toast("Hoy ni: ${it.message}") }
             }
         }

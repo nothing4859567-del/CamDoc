@@ -36,7 +36,7 @@ class MoreActivity : ComponentActivity() {
     private var output: File? = null
     private val docs by lazy { File(filesDir, "docs").apply { mkdirs() } }
 
-    private val pick = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) {
+    private val pick = registerForActivityResult(GalleryPick()) {
         if (it.isNotEmpty()) run(it)
     }
     private val save = registerForActivityResult(ActivityResultContracts.CreateDocument("image/jpeg")) { uri ->
@@ -102,7 +102,7 @@ class MoreActivity : ComponentActivity() {
             page.canvas.drawBitmap(b, null, RectF(x, y, x + w, y + h), Paint(Paint.FILTER_BITMAP_FLAG))
         }
         doc.finishPage(page)
-        File(docs, "ID_${System.currentTimeMillis()}.pdf").outputStream().use { doc.writeTo(it) }
+        File(docs, "ID_${stamp()}.pdf").outputStream().use { doc.writeTo(it) }
         doc.close()
     }
 
@@ -132,7 +132,7 @@ class MoreActivity : ComponentActivity() {
                     else -> {
                         val f = File(cacheDir, "CamDoc_${System.currentTimeMillis()}.jpg")
                         f.outputStream().use { filter(image(uris[0]), tool).compress(Bitmap.CompressFormat.JPEG, 92, it) }
-                        val next = { output = f; save.launch(f.name) }
+                        val next = { deliver(f) }
                         next
                     }
                 }

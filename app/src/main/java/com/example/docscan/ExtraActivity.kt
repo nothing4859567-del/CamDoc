@@ -48,8 +48,8 @@ class ExtraActivity : ComponentActivity() {
     private var pad = IntSize.Zero
     private var output: File? = null
 
-    private val pick = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) run(uri)
+    private val pick = registerForActivityResult(GalleryPick()) { list ->
+        list.firstOrNull()?.let { run(it) }
     }
     private val save = registerForActivityResult(
         ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
@@ -61,7 +61,7 @@ class ExtraActivity : ComponentActivity() {
 
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
 
-    private fun export(f: File) { output = f; save.launch(f.name) }
+    private fun export(f: File) { deliver(f) }
 
     private fun image(u: Uri): Bitmap {
         if (Build.VERSION.SDK_INT >= 28)
