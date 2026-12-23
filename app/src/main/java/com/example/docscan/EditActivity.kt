@@ -69,7 +69,7 @@ class EditActivity : ComponentActivity() {
                                         TextButton({ if (i > 0) list.add(i - 1, list.removeAt(i)) }) { Text("↑") }
                                         TextButton({ if (i < list.lastIndex) list.add(i + 1, list.removeAt(i)) }) { Text("↓") }
                                         TextButton({ list[i] = page.copy(turn = page.turn + 90) }) { Text("⟳") }
-                                        TextButton({ if (list.size > 1) list.removeAt(i) }) { Text("🗑") }
+                                        TextButton({ if (list.size > 1) list.removeAt(i) }) { Text("Delete") }
                                     }
                                 }
                             }
