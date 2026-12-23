@@ -154,6 +154,7 @@ class MoreActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) intent.getParcelableArrayListExtra<Uri>("uris")?.let { tool = intent.getStringExtra("tool")!!; run(it) }
         val prefs = getSharedPreferences("pins", MODE_PRIVATE)
         setContent {
             MaterialTheme(colorScheme = camColors) {

@@ -24,6 +24,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
 import androidx.compose.animation.*
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import android.content.ClipData
@@ -159,12 +161,12 @@ class MainActivity : ComponentActivity() {
         var tab by remember { mutableStateOf(0) }
         Scaffold(bottomBar = {
             NavigationBar {
-                NavigationBarItem(tab == 0, { tab = 0 }, { Text("📁") }, label = { Text("Files") })
-                NavigationBarItem(false, { scan() }, { Text("📷", fontSize = 26.sp) }, label = { Text("Scan") })
-                NavigationBarItem(tab == 1, { tab = 1 }, { Text("🧰") }, label = { Text("Tools") })
+                NavigationBarItem(tab == 0, { tab = 0 }, { Icon(Icons.Default.Home, null) }, label = { Text("Files") })
+                NavigationBarItem(false, { scan() }, { Icon(Icons.Default.Add, null) }, label = { Text("Scan") })
+                NavigationBarItem(tab == 1, { tab = 1 }, { Icon(Icons.Default.Build, null) }, label = { Text("Tools") })
             }
         }) { pad ->
-            Box(Modifier.padding(pad).fillMaxSize()) { AnimatedContent(tab, transitionSpec = { (fadeIn() + slideInHorizontally { if (targetState > initialState) it / 4 else -it / 4 }) togetherWith fadeOut() }, label = "tab") { if (it == 0) Files() else Tools() } }
+            Box(Modifier.padding(pad).fillMaxSize()) { AnimatedContent(tab, transitionSpec = { (fadeIn() + slideInHorizontally { if (targetState > initialState) it / 4 else -it / 4 }) togetherWith fadeOut() }, label = "tab") { if (it == 0) Files() else FlowTools() } }
         }
     }
 
@@ -187,13 +189,13 @@ class MainActivity : ComponentActivity() {
                 TextButton({ startActivity(Intent(this@MainActivity, MoreActivity::class.java)) }) { Text("Manage") }
             }
             OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
-                shape = RoundedCornerShape(28.dp), placeholder = { Text("🔍 Search") })
+                shape = RoundedCornerShape(28.dp), placeholder = { Text("Search") })
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(listOf("") + folders()) { n ->
                     FilterChip(folder == n, { folder = n }, { Text(n.ifEmpty { "Shob" }) })
                 }
                 item { AssistChip({ newFolder = "" }, { Text("+ Folder") }) }
-                item { AssistChip({ newPin = "" }, { Text("🔒 PIN") }) }
+                item { AssistChip({ newPin = "" }, { Text("PIN lock") }) }
             }
             val last = recent.mapNotNull { path -> docs.find { it.path == path } }
             if (query.isEmpty() && last.isNotEmpty()) {
@@ -201,7 +203,7 @@ class MainActivity : ComponentActivity() {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     last.forEach { f ->
                         ElevatedCard(Modifier.width(130.dp).pop().clickable { open(f) }) {
-                            Text("📄 " + f.nameWithoutExtension, Modifier.padding(10.dp), maxLines = 2)
+                            Text(f.nameWithoutExtension, Modifier.padding(10.dp), maxLines = 2)
                         }
                     }
                 }
@@ -219,14 +221,14 @@ class MainActivity : ComponentActivity() {
                     Card(Modifier.animateItem().fillMaxWidth().clickable { open(f) }) {
                         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(54.dp, 72.dp).clip(RoundedCornerShape(6.dp)), Alignment.Center) {
-                                image?.let { Image(it, null, Modifier.fillMaxSize()) } ?: Text("📄")
+                                image?.let { Image(it, null, Modifier.fillMaxSize()) } ?: Text("PDF")
                             }
                             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                                 Text(f.nameWithoutExtension, maxLines = 2)
                                 Text("${f.length() / 1024} KB", style = MaterialTheme.typography.bodySmall)
                             }
                             Box {
-                                TextButton({ menu = true }) { Text("⋮", fontSize = 22.sp) }
+                                TextButton({ menu = true }) { Icon(Icons.Default.MoreVert, "Menu") }
                                 DropdownMenu(menu, { menu = false }) {
                                     listOf("Edit", "OCR", "Share", "Print", "Rename", "Move", "Delete").forEach { a ->
                                         DropdownMenuItem({ Text(a) }, {

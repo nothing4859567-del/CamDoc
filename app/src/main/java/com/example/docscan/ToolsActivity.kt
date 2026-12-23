@@ -127,6 +127,7 @@ class ToolsActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) intent.getParcelableArrayListExtra<Uri>("uris")?.let { tool = intent.getStringExtra("tool")!!; run(it) }
         val tools = intent.getStringExtra("tool")?.let { listOf(it) } ?: listOf("Image → PDF", "Image → JPG", "Image → PNG", "Image → WEBP", "Image → Text",
             "Image → Word", "Blur repair", "PDF → JPG", "PDF → Text", "PDF → Word", "Word/PPT → PDF")
         val office = "application/vnd.openxmlformats-officedocument."
