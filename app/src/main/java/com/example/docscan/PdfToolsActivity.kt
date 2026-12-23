@@ -154,10 +154,10 @@ class PdfToolsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         PDFBoxResourceLoader.init(applicationContext)
-        val tools = listOf("Merge", "Reorder / Extract", "Delete pages", "Split", "Rotate",
+        val tools = intent.getStringExtra("tool")?.let { listOf(it) } ?: listOf("Merge", "Reorder / Extract", "Delete pages", "Split", "Rotate",
             "Compress", "Lock", "Unlock", "Page number", "Watermark")
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme()) {
+            MaterialTheme(colorScheme = camColors) {
                 Surface(Modifier.fillMaxSize()) {
                     Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
                         Text("PDF Tools", style = MaterialTheme.typography.headlineSmall)

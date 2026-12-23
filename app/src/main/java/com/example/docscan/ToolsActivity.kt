@@ -127,11 +127,11 @@ class ToolsActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val tools = listOf("Image → PDF", "Image → JPG", "Image → PNG", "Image → WEBP", "Image → Text",
+        val tools = intent.getStringExtra("tool")?.let { listOf(it) } ?: listOf("Image → PDF", "Image → JPG", "Image → PNG", "Image → WEBP", "Image → Text",
             "Image → Word", "Blur repair", "PDF → JPG", "PDF → Text", "PDF → Word", "Word/PPT → PDF")
         val office = "application/vnd.openxmlformats-officedocument."
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme()) {
+            MaterialTheme(colorScheme = camColors) {
                 Surface(Modifier.fillMaxSize()) {
                     Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
                         Text("Tools 2.0-test", style = MaterialTheme.typography.headlineSmall)
