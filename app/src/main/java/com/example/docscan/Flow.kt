@@ -1,100 +1,106 @@
 package com.example.docscan
 
 import android.content.Intent
-import android.net.Uri
-import androidx.activity.compose.*
-import androidx.compose.animation.*
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-@Composable
-private fun Tile(label: String, onClick: () -> Unit) {
-    Card(Modifier.fillMaxWidth().pop().clickable(onClick = onClick), shape = RoundedCornerShape(22.dp)) {
-        Text(label, Modifier.padding(20.dp), style = MaterialTheme.typography.titleMedium)
-    }
+private class Item(val label: String, val tool: String, val icon: ImageVector, val screen: Class<*>)
+private class Section(val title: String, val color: Color, val items: List<Item>)
+
+private fun sections(): List<Section> {
+    val c = ToolsActivity::class.java
+    val p = PdfToolsActivity::class.java
+    val m = MoreActivity::class.java
+    val e = ExtraActivity::class.java
+    val s = StudioActivity::class.java
+    return listOf(
+        Section("Scan", Color(0xFF4FE3D0), listOf(
+            Item("ID card", "ID card", Icons.Rounded.Badge, m),
+            Item("Business card", "Business card", Icons.Rounded.ContactPage, m),
+            Item("Passport", "Passport MRZ", Icons.Rounded.MenuBook, e),
+            Item("Receipt", "Receipt jog koro", Icons.Rounded.Receipt, e),
+            Item("QR scan", "QR / Barcode", Icons.Rounded.QrCodeScanner, e),
+            Item("QR banao", "QR banao", Icons.Rounded.QrCode2, s))),
+        Section("Image", Color(0xFF7FB4FF), listOf(
+            Item("Photo editor", "Photo Editor", Icons.Rounded.Palette, s),
+            Item("Magic color", "Magic Color", Icons.Rounded.AutoAwesome, m),
+            Item("Grayscale", "Grayscale", Icons.Rounded.Gradient, m),
+            Item("B&W", "B&W", Icons.Rounded.FilterBAndW, m),
+            Item("Blur repair", "Blur repair", Icons.Rounded.AutoFixHigh, c))),
+        Section("Convert", Color(0xFFFFC66D), listOf(
+            Item("Image to PDF", "Image → PDF", Icons.Rounded.PictureAsPdf, c),
+            Item("Image to Word", "Image → Word", Icons.Rounded.Description, c),
+            Item("Image to Text", "Image → Text", Icons.Rounded.TextFields, c),
+            Item("To JPG", "Image → JPG", Icons.Rounded.Image, c),
+            Item("To PNG", "Image → PNG", Icons.Rounded.Photo, c),
+            Item("To WEBP", "Image → WEBP", Icons.Rounded.Transform, c),
+            Item("PDF to Word", "PDF → Word", Icons.Rounded.Description, c),
+            Item("PDF to Text", "PDF → Text", Icons.Rounded.TextFields, c),
+            Item("PDF to JPG", "PDF → JPG", Icons.Rounded.Image, c),
+            Item("Office to PDF", "Word/PPT → PDF", Icons.Rounded.PictureAsPdf, c),
+            Item("Text to PDF", "Text → PDF", Icons.Rounded.NoteAdd, e),
+            Item("Long image", "PDF → Long image", Icons.Rounded.ViewDay, s))),
+        Section("PDF tools", Color(0xFFFF8F8F), listOf(
+            Item("Merge", "Merge", Icons.Rounded.CallMerge, p),
+            Item("Split", "Split", Icons.Rounded.ContentCut, p),
+            Item("Reorder", "Reorder / Extract", Icons.Rounded.SwapVert, p),
+            Item("Delete pages", "Delete pages", Icons.Rounded.Delete, p),
+            Item("Rotate", "Rotate", Icons.Rounded.RotateRight, p),
+            Item("Compress", "Compress", Icons.Rounded.Compress, p),
+            Item("Lock", "Lock", Icons.Rounded.Lock, p),
+            Item("Unlock", "Unlock", Icons.Rounded.LockOpen, p),
+            Item("Page number", "Page number", Icons.Rounded.Numbers, p),
+            Item("Watermark", "Watermark", Icons.Rounded.WaterDrop, p),
+            Item("Signature", "Signature boshao", Icons.Rounded.Draw, e))),
+        Section("Utility", Color(0xFFC3A6FF), listOf(
+            Item("Expense CSV", "Expense CSV export", Icons.Rounded.TableChart, e),
+            Item("Backup", "Backup", Icons.Rounded.Backup, e),
+            Item("Restore", "Restore", Icons.Rounded.Restore, e))))
 }
 
 @Composable
 fun FlowTools() {
     val context = LocalContext.current
-    var uris by remember { mutableStateOf(listOf<Uri>()) }
-    var chosen by remember { mutableStateOf<String?>(null) }
-    var value by remember { mutableStateOf("") }
-    var more by remember { mutableStateOf(false) }
-    val got: (List<Uri>) -> Unit = { if (it.isNotEmpty()) { uris = it; chosen = null; value = "" } }
-    val photos = rememberLauncherForActivityResult(GalleryPick(), got)
-    val files = rememberLauncherForActivityResult(GalleryPick(), got)
-    val step = if (uris.isEmpty()) 1 else if (chosen == null) 2 else 3
-    fun back() { if (chosen != null) chosen = null else uris = emptyList() }
-    BackHandler(step > 1) { back() }
-
-    fun start(screen: Class<*>, tool: String) = context.startActivity(Intent(context, screen)
-        .putExtra("tool", tool).putExtra("value", value)
-        .putParcelableArrayListExtra("uris", ArrayList(uris)))
-
-    fun related(): List<Pair<String, Class<*>>> {
-        val c = ToolsActivity::class.java
-        val m = MoreActivity::class.java
-        val p = PdfToolsActivity::class.java
-        val type = uris.firstOrNull()?.let { context.contentResolver.getType(it) } ?: ""
-        fun of(screen: Class<*>, vararg names: String) = names.map { it to screen }
-        return when {
-            type.startsWith("image/") ->
-                of(c, "Image → PDF", "Image → Word", "Image → Text", "Image → JPG", "Image → PNG", "Image → WEBP") +
-                    (if (uris.size == 1) of(c, "Blur repair") + of(m, "Magic Color", "Grayscale", "B&W", "Business card")
-                    else emptyList()) + (if (uris.size == 2) of(m, "ID card") else emptyList())
-            type == "application/pdf" ->
-                if (uris.size > 1) of(p, "Merge")
-                else of(p, "Compress", "Reorder / Extract", "Delete pages", "Split", "Rotate", "Lock", "Unlock",
-                    "Page number", "Watermark") + of(c, "PDF → Word", "PDF → Text", "PDF → JPG")
-            else -> of(c, "Word/PPT → PDF")
-        }
-    }
-
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text(listOf("1  File nin", "2  Ki korben?", "3  Option")[step - 1],
-            style = MaterialTheme.typography.headlineSmall)
-        LinearProgressIndicator({ step / 3f }, Modifier.fillMaxWidth().padding(vertical = 12.dp))
-        if (step > 1) TextButton({ back() }) { Text("‹ Back  (${uris.size} file)") }
-        AnimatedContent(step, label = "step",
-            transitionSpec = { (slideInHorizontally { it / 3 } + fadeIn()) togetherWith fadeOut() }) { s ->
-            Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(10.dp)) {
-                when (s) {
-                    1 -> {
-                        Tile("Photo (Gallery)") { photos.launch(arrayOf("image/*")) }
-                        val office = "application/vnd.openxmlformats-officedocument."
-                        Tile("PDF / Word / PPT") { files.launch(arrayOf("application/pdf",
-                            office + "wordprocessingml.document", office + "presentationml.presentation")) }
-                        TextButton({ more = !more }) { Text(if (more) "Kom dekhao" else "Aro tool") }
-                        if (more) {
-                            val e = ExtraActivity::class.java
-                            val st = StudioActivity::class.java
-                            (listOf("Photo Editor", "QR banao", "PDF → Long image").map { it to st } +
-                                listOf("QR / Barcode", "Signature boshao", "Passport MRZ", "Receipt jog koro",
-                                    "Expense CSV export", "Text → PDF", "Backup", "Restore").map { it to e })
-                                .forEach { (name, screen) -> Tile(name) {
-                                    context.startActivity(Intent(context, screen).putExtra("tool", name)) } }
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item { Text("All tools", style = MaterialTheme.typography.headlineSmall) }
+        items(sections()) { section ->
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+                Text(section.title, Modifier.padding(16.dp, 14.dp, 16.dp, 6.dp),
+                    style = MaterialTheme.typography.titleSmall)
+                section.items.chunked(4).forEach { row ->
+                    Row(Modifier.padding(horizontal = 6.dp)) {
+                        row.forEach { item ->
+                            Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).clickable {
+                                context.startActivity(Intent(context, item.screen).putExtra("tool", item.tool))
+                            }.padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Box(Modifier.size(50.dp).clip(RoundedCornerShape(16.dp))
+                                    .background(section.color.copy(alpha = 0.16f)), Alignment.Center) {
+                                    Icon(item.icon, null, Modifier.size(26.dp), tint = section.color)
+                                }
+                                Text(item.label, Modifier.padding(top = 6.dp), textAlign = TextAlign.Center,
+                                    maxLines = 2, style = MaterialTheme.typography.labelSmall)
+                            }
                         }
-                    }
-                    2 -> related().forEach { (name, _) -> Tile(name) { chosen = name } }
-                    else -> {
-                        val name = chosen ?: ""
-                        Text(name, style = MaterialTheme.typography.titleLarge)
-                        if (name in listOf("Reorder / Extract", "Delete pages", "Rotate", "Lock", "Unlock", "Watermark"))
-                            OutlinedTextField(value, { value = it }, Modifier.fillMaxWidth(), singleLine = true,
-                                label = { Text("Page (3,1,5-7) / password / watermark") })
-                        Button({ related().find { it.first == name }?.let { start(it.second, name) } },
-                            Modifier.fillMaxWidth()) { Text("Shuru koro") }
+                        repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
+                Spacer(Modifier.height(8.dp))
             }
         }
     }

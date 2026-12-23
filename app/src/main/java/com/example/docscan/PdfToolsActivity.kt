@@ -154,6 +154,11 @@ class PdfToolsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         PDFBoxResourceLoader.init(applicationContext)
+        val direct = intent.getStringExtra("tool")
+        if (savedInstanceState == null && direct != null && !intent.hasExtra("uris")) {
+            tool = direct
+            if (direct in listOf("Merge", "Split", "Compress", "Page number")) pick.launch(arrayOf("application/pdf"))
+        }
         if (savedInstanceState == null) intent.getParcelableArrayListExtra<Uri>("uris")?.let { tool = intent.getStringExtra("tool")!!; value = intent.getStringExtra("value") ?: ""; run(it) }
         val tools = intent.getStringExtra("tool")?.let { listOf(it) } ?: listOf("Merge", "Reorder / Extract", "Delete pages", "Split", "Rotate",
             "Compress", "Lock", "Unlock", "Page number", "Watermark")

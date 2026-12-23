@@ -154,6 +154,11 @@ class MoreActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val direct = intent.getStringExtra("tool")
+        if (savedInstanceState == null && direct != null && !intent.hasExtra("uris")) {
+            tool = direct
+            pick.launch(arrayOf("image/*"))
+        }
         if (savedInstanceState == null) intent.getParcelableArrayListExtra<Uri>("uris")?.let { tool = intent.getStringExtra("tool")!!; run(it) }
         val prefs = getSharedPreferences("pins", MODE_PRIVATE)
         setContent {
@@ -188,7 +193,7 @@ class MoreActivity : ComponentActivity() {
         LazyColumn(Modifier.safeDrawingPadding().padding(horizontal = 16.dp)) {
             item {
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                (only?.let { listOf(it) } ?: listOf("Magic Color", "Grayscale", "B&W", "ID card", "Business card")).forEach { name ->
+                (only?.let { listOf(it) } ?: emptyList()).forEach { name ->
                     Button({ tool = name; pick.launch(arrayOf("image/*")) },
                         Modifier.fillMaxWidth(), enabled = !busy) { Text(name) }
                 }
