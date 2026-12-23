@@ -315,7 +315,7 @@ class MainActivity : ComponentActivity() {
         fun t(screen: Class<*>, vararg x: String) = x.map { Tool(it.substringBefore(" "), it.substringAfter(" "), screen) }
         val groups = listOf(
             "Scan & enhance" to t(m, "✨ Magic Color", "⬜ Grayscale", "⚫ B&W", "🪪 ID card", "👤 Business card") +
-                t(c, "🩹 Blur repair"),
+                t(c, "🩹 Blur repair") + t(StudioActivity::class.java, "🎨 Photo Editor", "🔳 QR banao", "📜 PDF → Long image"),
             "Convert" to t(c, "🖼 Image → PDF", "🖼 Image → JPG", "🖼 Image → PNG", "🖼 Image → WEBP", "🔤 Image → Text",
                 "📝 Image → Word", "📤 PDF → JPG", "📃 PDF → Text", "📘 PDF → Word", "📕 Word/PPT → PDF") + t(e, "📄 Text → PDF"),
             "PDF" to t(p, "➕ Merge", "🔀 Reorder / Extract", "🗑 Delete pages", "✂ Split", "🔄 Rotate", "🗜 Compress",

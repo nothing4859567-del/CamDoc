@@ -21,5 +21,6 @@
         </provider>
         <activity android:name=".PreviewActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
         <activity android:name=".EditActivity" />
+        <activity android:name=".StudioActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
     </application>
 </manifest>
