@@ -10,8 +10,8 @@ android {
         applicationId = "com.example.docscan"
         minSdk = 24
         targetSdk = 35
-        versionCode = 12
-        versionName = "2.2-test"
+        versionCode = 14
+        versionName = "2.4-test"
     }
     buildFeatures { compose = true }
     signingConfigs { getByName("debug") { storeFile = file("debug.keystore") } }
@@ -22,6 +22,7 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     implementation("androidx.compose.animation:animation")
     implementation("androidx.compose.foundation:foundation")

@@ -156,7 +156,7 @@ class MoreActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val prefs = getSharedPreferences("pins", MODE_PRIVATE)
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme()) {
+            MaterialTheme(colorScheme = camColors) {
                 Surface(Modifier.fillMaxSize()) { Screen(prefs.getStringSet("p", emptySet())!!.toSet()) {
                     prefs.edit().putStringSet("p", it).apply()
                 } }
@@ -171,6 +171,7 @@ class MoreActivity : ComponentActivity() {
         var bin by remember { mutableStateOf(false) }
         var sort by remember { mutableStateOf("Date") }
         var confirm by remember { mutableStateOf(false) }
+        val only = intent.getStringExtra("tool")
         val files = remember(version, bin, sort, pins) {
             val source = if (bin) File(filesDir, "trash") else docs
             val second: Comparator<File> = when (sort) {
@@ -186,11 +187,11 @@ class MoreActivity : ComponentActivity() {
         LazyColumn(Modifier.safeDrawingPadding().padding(horizontal = 16.dp)) {
             item {
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                listOf("Magic Color", "Grayscale", "B&W", "ID card", "Business card").forEach { name ->
+                (only?.let { listOf(it) } ?: listOf("Magic Color", "Grayscale", "B&W", "ID card", "Business card")).forEach { name ->
                     Button({ tool = name; pick.launch(arrayOf("image/*")) },
                         Modifier.fillMaxWidth(), enabled = !busy) { Text(name) }
                 }
-                Row {
+                if (only == null) Row {
                     TextButton({ bin = !bin; selected = emptySet() }) { Text(if (bin) "Files" else "Recycle bin") }
                     TextButton({ sort = when (sort) { "Date" -> "Name"; "Name" -> "Size"; else -> "Date" } }) {
                         Text("Sort: $sort") }
@@ -213,7 +214,7 @@ class MoreActivity : ComponentActivity() {
                     }
                 }
             }
-            items(files, key = { it.path }) { f ->
+            items(if (only == null) files else emptyList(), key = { it.path }) { f ->
                 Row {
                     Checkbox(f in selected, { on -> selected = if (on) selected + f else selected - f })
                     Text((if (f.name in pins) "★ " else "") + f.name, Modifier.padding(top = 12.dp))
