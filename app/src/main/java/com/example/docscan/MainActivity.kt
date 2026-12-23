@@ -24,6 +24,10 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import android.content.ClipData
+import android.content.ClipboardManager
+import kotlin.concurrent.thread
 import androidx.core.content.FileProvider
 import com.google.mlkit.vision.documentscanner.*
 import java.io.*
@@ -34,12 +38,34 @@ import kotlinx.coroutines.*
 class Tool(val icon: String, val name: String, val screen: Class<*>)
 
 class MainActivity : ComponentActivity() {
+    companion object { var unlocked = false }
+    private var folder by mutableStateOf("")
+    private var busy by mutableStateOf(false)
+    private var result by mutableStateOf<String?>(null)
+    private fun textFile(f: File) = File(File(filesDir, "text").apply { mkdirs() }, f.nameWithoutExtension + ".txt")
+    private fun folders() = dir.listFiles()?.filter { it.isDirectory }?.map { it.name }?.sorted() ?: emptyList()
+    private fun prefs() = getSharedPreferences("pins", MODE_PRIVATE)
+
+    private fun read(f: File) {
+        busy = true
+        thread {
+            val r = runCatching { ocr(applicationContext, f).also { textFile(f).writeText(it) } }
+            runOnUiThread {
+                busy = false
+                r.onSuccess { result = it }.onFailure { toast("OCR hoy ni") }
+            }
+        }
+    }
+
     private val dir by lazy { File(filesDir, "docs").apply { mkdirs() } }
     private var docs by mutableStateOf(listOf<File>())
 
     private fun refresh() {
         docs = dir.walk().filter { it.isFile && it.extension == "pdf" }
-            .sortedByDescending { it.lastModified() }.toList()
+            .toList().let { all ->
+                val pins = prefs().getStringSet("p", emptySet())!!
+                all.sortedWith(compareByDescending<File> { it.name in pins }.thenByDescending { it.lastModified() })
+            }
     }
     override fun onResume() { super.onResume(); refresh() }
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
@@ -49,7 +75,7 @@ class MainActivity : ComponentActivity() {
         if (uri != null) try {
             val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
             contentResolver.openInputStream(uri)!!.use { i ->
-                File(dir, "Scan_$stamp.pdf").outputStream().use { i.copyTo(it) } }
+                File(File(dir, folder), "Scan_$stamp.pdf").outputStream().use { i.copyTo(it) } }
             refresh()
         } catch (e: Exception) { toast("Save hoy ni") }
     }
@@ -100,7 +126,20 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MaterialTheme(colorScheme = camColors) { App() } }
+        setContent { MaterialTheme(colorScheme = camColors) {
+            var open by remember { mutableStateOf(unlocked || prefs().getString("pin", "") == "") }
+            if (open) App() else Surface(Modifier.fillMaxSize()) {
+                var pin by remember { mutableStateOf("") }
+                Column(Modifier.padding(32.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+                    OutlinedTextField(pin, { pin = it }, singleLine = true, label = { Text("PIN") },
+                        visualTransformation = PasswordVisualTransformation())
+                    Button({
+                        if (pin == prefs().getString("pin", "")) { unlocked = true; open = true }
+                        else toast("Bhul PIN")
+                    }) { Text("Unlock") }
+                }
+            }
+        } }
     }
 
     @Composable
@@ -121,7 +160,14 @@ class MainActivity : ComponentActivity() {
     private fun Files() {
         var query by remember { mutableStateOf("") }
         var renaming by remember { mutableStateOf<File?>(null) }
-        val shown = docs.filter { it.name.contains(query, true) }
+        var moving by remember { mutableStateOf<File?>(null) }
+        var newFolder by remember { mutableStateOf<String?>(null) }
+        var newPin by remember { mutableStateOf<String?>(null) }
+        val shown = docs.filter {
+            (folder.isEmpty() || it.parentFile?.name == folder) &&
+                (it.name.contains(query, true) ||
+                    textFile(it).let { t -> t.exists() && t.readText().contains(query, true) })
+        }
         Column(Modifier.padding(horizontal = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("CamDoc", Modifier.weight(1f).padding(vertical = 12.dp),
@@ -130,6 +176,13 @@ class MainActivity : ComponentActivity() {
             }
             OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
                 shape = RoundedCornerShape(28.dp), placeholder = { Text("🔍 Search") })
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(listOf("") + folders()) { n ->
+                    FilterChip(folder == n, { folder = n }, { Text(n.ifEmpty { "Shob" }) })
+                }
+                item { AssistChip({ newFolder = "" }, { Text("+ Folder") }) }
+                item { AssistChip({ newPin = "" }, { Text("🔒 PIN") }) }
+            }
             if (shown.isEmpty()) Box(Modifier.fillMaxSize(), Alignment.Center) {
                 Text("Kono document nei\nNiche Scan chapun", textAlign = TextAlign.Center)
             }
@@ -152,10 +205,12 @@ class MainActivity : ComponentActivity() {
                             Box {
                                 TextButton({ menu = true }) { Text("⋮", fontSize = 22.sp) }
                                 DropdownMenu(menu, { menu = false }) {
-                                    listOf("Share", "Print", "Rename", "Delete").forEach { a ->
+                                    listOf("OCR", "Share", "Print", "Rename", "Move", "Delete").forEach { a ->
                                         DropdownMenuItem({ Text(a) }, {
                                             menu = false
                                             when (a) {
+                                                "OCR" -> read(f)
+                                                "Move" -> moving = f
                                                 "Share" -> send(f, Intent.ACTION_SEND)
                                                 "Print" -> print(f)
                                                 "Rename" -> renaming = f
@@ -170,6 +225,49 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        if (busy) AlertDialog(onDismissRequest = {}, confirmButton = {},
+            title = { Text("Lekha porchi...") }, text = { LinearProgressIndicator() })
+        result?.let { text ->
+            AlertDialog(onDismissRequest = { result = null },
+                text = { Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
+                    Text(text.ifEmpty { "Kono lekha paoa jay ni" }) } },
+                confirmButton = { TextButton({
+                    getSystemService(ClipboardManager::class.java)
+                        .setPrimaryClip(ClipData.newPlainText("OCR", text))
+                    result = null
+                }) { Text("Copy") } })
+        }
+        moving?.let { f ->
+            AlertDialog(onDismissRequest = { moving = null }, confirmButton = {},
+                title = { Text("Kothay niben?") },
+                text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+                    (listOf("") + folders()).forEach { n ->
+                        TextButton({
+                            val target = File(File(dir, n), f.name)
+                            if (!target.exists()) f.renameTo(target)
+                            refresh(); moving = null
+                        }) { Text(n.ifEmpty { "Kono folder na" }) }
+                    }
+                } })
+        }
+        newFolder?.let { name ->
+            AlertDialog(onDismissRequest = { newFolder = null }, title = { Text("Notun folder") },
+                text = { OutlinedTextField(name, { newFolder = it }, singleLine = true) },
+                confirmButton = { TextButton({
+                    val clean = name.replace("/", "_").replace(".", "_").trim()
+                    if (clean.isNotEmpty()) { File(dir, clean).mkdirs(); folder = clean }
+                    newFolder = null
+                }) { Text("Create") } })
+        }
+        newPin?.let { pin ->
+            AlertDialog(onDismissRequest = { newPin = null },
+                title = { Text("Notun PIN (khali = lock bondho)") },
+                text = { OutlinedTextField(pin, { newPin = it }, singleLine = true) },
+                confirmButton = { TextButton({
+                    prefs().edit().putString("pin", pin.trim()).apply()
+                    unlocked = true; newPin = null
+                }) { Text("Save") } })
+        }
         renaming?.let { f ->
             var name by remember(f) { mutableStateOf(f.nameWithoutExtension) }
             AlertDialog(onDismissRequest = { renaming = null }, title = { Text("Rename") },
@@ -178,6 +276,7 @@ class MainActivity : ComponentActivity() {
                     val clean = name.replace("/", "_").trim()
                     val target = File(f.parentFile, "$clean.pdf")
                     if (clean.isEmpty() || target.exists() || !f.renameTo(target)) toast("Ei naam deya jabe na")
+                    else textFile(f).renameTo(textFile(target))
                     refresh(); renaming = null
                 }) { Text("Save") } })
         }
