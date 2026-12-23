@@ -1,0 +1,13 @@
+<resources>
+    <style name="Cam" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/cam_bg</item>
+        <item name="android:windowAnimationStyle">@style/CamAnim</item>
+    </style>
+    <style name="CamAnim" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/in_right</item>
+        <item name="android:activityOpenExitAnimation">@anim/out_left</item>
+        <item name="android:activityCloseEnterAnimation">@anim/in_left</item>
+        <item name="android:activityCloseExitAnimation">@anim/out_right</item>
+    </style>
+    <color name="cam_bg">#FF0E1514</color>
+</resources>

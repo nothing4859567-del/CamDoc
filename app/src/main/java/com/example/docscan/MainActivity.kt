@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
+import androidx.compose.animation.*
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -67,7 +68,17 @@ class MainActivity : ComponentActivity() {
                 all.sortedWith(compareByDescending<File> { it.name in pins }.thenByDescending { it.lastModified() })
             }
     }
-    override fun onResume() { super.onResume(); refresh() }
+    private var recent by mutableStateOf(listOf<String>())
+    private fun recentPrefs() = getSharedPreferences("recent", MODE_PRIVATE)
+    private fun open(f: File) {
+        recent = (listOf(f.path) + recent.filter { it != f.path }).take(6)
+        recentPrefs().edit().putString("r", recent.joinToString("\n")).apply()
+        send(f, Intent.ACTION_VIEW)
+    }
+    override fun onResume() {
+        super.onResume(); refresh()
+        recent = recentPrefs().getString("r", "")!!.lines()
+    }
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
 
     private val scanned = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
@@ -144,6 +155,7 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun App() {
+        Splash()
         var tab by remember { mutableStateOf(0) }
         Scaffold(bottomBar = {
             NavigationBar {
@@ -152,7 +164,7 @@ class MainActivity : ComponentActivity() {
                 NavigationBarItem(tab == 1, { tab = 1 }, { Text("🧰") }, label = { Text("Tools") })
             }
         }) { pad ->
-            Box(Modifier.padding(pad).fillMaxSize()) { if (tab == 0) Files() else Tools() }
+            Box(Modifier.padding(pad).fillMaxSize()) { AnimatedContent(tab, transitionSpec = { (fadeIn() + slideInHorizontally { if (targetState > initialState) it / 4 else -it / 4 }) togetherWith fadeOut() }, label = "tab") { if (it == 0) Files() else Tools() } }
         }
     }
 
@@ -183,6 +195,17 @@ class MainActivity : ComponentActivity() {
                 item { AssistChip({ newFolder = "" }, { Text("+ Folder") }) }
                 item { AssistChip({ newPin = "" }, { Text("🔒 PIN") }) }
             }
+            val last = recent.mapNotNull { path -> docs.find { it.path == path } }
+            if (query.isEmpty() && last.isNotEmpty()) {
+                Text("Recent", style = MaterialTheme.typography.titleMedium)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    last.forEach { f ->
+                        ElevatedCard(Modifier.width(130.dp).pop().clickable { open(f) }) {
+                            Text("📄 " + f.nameWithoutExtension, Modifier.padding(10.dp), maxLines = 2)
+                        }
+                    }
+                }
+            }
             if (shown.isEmpty()) Box(Modifier.fillMaxSize(), Alignment.Center) {
                 Text("Kono document nei\nNiche Scan chapun", textAlign = TextAlign.Center)
             }
@@ -193,7 +216,7 @@ class MainActivity : ComponentActivity() {
                     val image by produceState<ImageBitmap?>(null, f.path, f.lastModified()) {
                         value = withContext(Dispatchers.IO) { thumb(f) }
                     }
-                    Card(Modifier.fillMaxWidth().clickable { send(f, Intent.ACTION_VIEW) }) {
+                    Card(Modifier.animateItem().fillMaxWidth().clickable { open(f) }) {
                         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(54.dp, 72.dp).clip(RoundedCornerShape(6.dp)), Alignment.Center) {
                                 image?.let { Image(it, null, Modifier.fillMaxSize()) } ?: Text("📄")
@@ -205,10 +228,11 @@ class MainActivity : ComponentActivity() {
                             Box {
                                 TextButton({ menu = true }) { Text("⋮", fontSize = 22.sp) }
                                 DropdownMenu(menu, { menu = false }) {
-                                    listOf("OCR", "Share", "Print", "Rename", "Move", "Delete").forEach { a ->
+                                    listOf("Edit", "OCR", "Share", "Print", "Rename", "Move", "Delete").forEach { a ->
                                         DropdownMenuItem({ Text(a) }, {
                                             menu = false
                                             when (a) {
+                                                "Edit" -> startActivity(Intent(this@MainActivity, EditActivity::class.java).putExtra("path", f.path))
                                                 "OCR" -> read(f)
                                                 "Move" -> moving = f
                                                 "Share" -> send(f, Intent.ACTION_SEND)
@@ -304,7 +328,7 @@ class MainActivity : ComponentActivity() {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Text(title, style = MaterialTheme.typography.titleMedium) }
                 items(list) { tool ->
-                    Card(Modifier.height(96.dp).clickable {
+                    Card(Modifier.height(96.dp).pop().clickable {
                         startActivity(Intent(this@MainActivity, tool.screen).putExtra("tool", tool.name)) }) {
                         Column(Modifier.fillMaxSize().padding(6.dp), Arrangement.Center, Alignment.CenterHorizontally) {
                             Text(tool.icon, fontSize = 26.sp)
