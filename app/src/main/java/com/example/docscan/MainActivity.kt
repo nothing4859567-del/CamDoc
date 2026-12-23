@@ -106,7 +106,7 @@ class MainActivity : ComponentActivity() {
         }
 
         Scaffold(
-            topBar = { TopAppBar(title = { Text("CamDoc") }, actions = { TextButton({ startActivity(Intent(this@MainActivity, ToolsActivity::class.java)) }) { Text("Tools") } }) },
+            topBar = { TopAppBar(title = { Text("CamDoc") }, actions = { TextButton({ startActivity(Intent(this@MainActivity, PdfToolsActivity::class.java)) }) { Text("PDF") }; TextButton({ startActivity(Intent(this@MainActivity, ToolsActivity::class.java)) }) { Text("Tools") } }) },
             floatingActionButton = {
                 ExtendedFloatingActionButton(onClick = { scan() }) { Text("+  Scan") }
             }
