@@ -1,94 +1,68 @@
 package com.example.docscan
 
-import android.content.Intent
+import android.content.*
 import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import android.os.*
 import android.print.*
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.*
+import androidx.activity.compose.setContent
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
-import androidx.compose.foundation.lazy.grid.*
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.animation.*
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import android.content.ClipData
-import android.content.ClipboardManager
-import kotlin.concurrent.thread
+import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.google.mlkit.vision.documentscanner.*
 import java.io.*
 import java.text.SimpleDateFormat
 import java.util.*
+import kotlin.concurrent.thread
 import kotlinx.coroutines.*
 
-class Tool(val icon: String, val name: String, val screen: Class<*>)
+private val brand = Brush.linearGradient(listOf(Color(0xFF14B8A6), Color(0xFF2563EB)))
 
 class MainActivity : ComponentActivity() {
     companion object { var unlocked = false }
+    private val dir by lazy { File(filesDir, "docs").apply { mkdirs() } }
+    private var docs by mutableStateOf(listOf<File>())
+    private var recent by mutableStateOf(listOf<String>())
     private var folder by mutableStateOf("")
     private var busy by mutableStateOf(false)
     private var result by mutableStateOf<String?>(null)
+
+    private fun prefs() = getSharedPreferences("pins", MODE_PRIVATE)
+    private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
     private fun textFile(f: File) = File(File(filesDir, "text").apply { mkdirs() }, f.nameWithoutExtension + ".txt")
     private fun folders() = dir.listFiles()?.filter { it.isDirectory }?.map { it.name }?.sorted() ?: emptyList()
-    private fun prefs() = getSharedPreferences("pins", MODE_PRIVATE)
-
-    private fun read(f: File) {
-        busy = true
-        thread {
-            val r = runCatching { ocr(applicationContext, f).also { textFile(f).writeText(it) } }
-            runOnUiThread {
-                busy = false
-                r.onSuccess { result = it }.onFailure { toast("OCR hoy ni") }
-            }
-        }
-    }
-
-    private val dir by lazy { File(filesDir, "docs").apply { mkdirs() } }
-    private var docs by mutableStateOf(listOf<File>())
 
     private fun refresh() {
-        docs = dir.walk().filter { it.isFile && it.extension == "pdf" }
-            .toList().let { all ->
-                val pins = prefs().getStringSet("p", emptySet())!!
-                all.sortedWith(compareByDescending<File> { it.name in pins }.thenByDescending { it.lastModified() })
-            }
+        val pins = prefs().getStringSet("p", emptySet())!!
+        docs = dir.walk().filter { it.isFile && it.extension == "pdf" }.toList()
+            .sortedWith(compareByDescending<File> { it.name in pins }.thenByDescending { it.lastModified() })
+        recent = getSharedPreferences("recent", MODE_PRIVATE).getString("r", "")!!.lines()
     }
-    private var recent by mutableStateOf(listOf<String>())
-    private fun recentPrefs() = getSharedPreferences("recent", MODE_PRIVATE)
-    private fun open(f: File) {
-        recent = (listOf(f.path) + recent.filter { it != f.path }).take(6)
-        recentPrefs().edit().putString("r", recent.joinToString("\n")).apply()
-        send(f, Intent.ACTION_VIEW)
-    }
-    override fun onResume() {
-        super.onResume(); refresh()
-        recent = recentPrefs().getString("r", "")!!.lines()
-    }
-    private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
+    override fun onResume() { super.onResume(); refresh() }
 
     private val scanned = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
         val uri = GmsDocumentScanningResult.fromActivityResultIntent(r.data)?.pdf?.uri
         if (uri != null) try {
-            val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
             contentResolver.openInputStream(uri)!!.use { i ->
-                File(File(dir, folder), "Scan_$stamp.pdf").outputStream().use { i.copyTo(it) } }
+                File(File(dir, folder), "Scan_${stamp()}.pdf").outputStream().use { i.copyTo(it) } }
             refresh()
         } catch (e: Exception) { toast("Save hoy ni") }
     }
@@ -110,7 +84,13 @@ class MainActivity : ComponentActivity() {
         try { startActivity(Intent.createChooser(i, f.name)) } catch (e: Exception) { toast("App paoa jay ni") }
     }
 
-    private fun print(f: File) {
+    private fun open(f: File) {
+        val list = (listOf(f.path) + recent.filter { it != f.path }).take(6)
+        getSharedPreferences("recent", MODE_PRIVATE).edit().putString("r", list.joinToString("\n")).apply()
+        send(f, Intent.ACTION_VIEW)
+    }
+
+    private fun printPdf(f: File) {
         getSystemService(PrintManager::class.java).print(f.name, object : PrintDocumentAdapter() {
             override fun onLayout(a: PrintAttributes?, b: PrintAttributes?, c: CancellationSignal?,
                                   done: PrintDocumentAdapter.LayoutResultCallback, x: Bundle?) {
@@ -126,10 +106,18 @@ class MainActivity : ComponentActivity() {
         }, null)
     }
 
+    private fun read(f: File) {
+        busy = true
+        thread {
+            val r = runCatching { ocr(applicationContext, f).also { textFile(f).writeText(it) } }
+            runOnUiThread { busy = false; r.onSuccess { result = it }.onFailure { toast("OCR hoy ni") } }
+        }
+    }
+
     private fun thumb(f: File): ImageBitmap? = runCatching {
         ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
             PdfRenderer(fd).use { r -> r.openPage(0).use { p ->
-                val b = Bitmap.createBitmap(150, 200, Bitmap.Config.ARGB_8888)
+                val b = Bitmap.createBitmap(180, 240, Bitmap.Config.ARGB_8888)
                 b.eraseColor(android.graphics.Color.WHITE)
                 p.render(b, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                 b.asImageBitmap()
@@ -140,205 +128,183 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent { MaterialTheme(colorScheme = camColors) {
-            var open by remember { mutableStateOf(unlocked || prefs().getString("pin", "") == "") }
-            if (open) App() else Surface(Modifier.fillMaxSize()) {
+            var unlockedNow by remember { mutableStateOf(unlocked || prefs().getString("pin", "") == "") }
+            if (unlockedNow) App() else Column(Modifier.fillMaxSize().padding(32.dp),
+                Arrangement.Center, Alignment.CenterHorizontally) {
                 var pin by remember { mutableStateOf("") }
-                Column(Modifier.padding(32.dp), Arrangement.Center, Alignment.CenterHorizontally) {
-                    OutlinedTextField(pin, { pin = it }, singleLine = true, label = { Text("PIN") },
-                        visualTransformation = PasswordVisualTransformation())
-                    Button({
-                        if (pin == prefs().getString("pin", "")) { unlocked = true; open = true }
-                        else toast("Bhul PIN")
-                    }) { Text("Unlock") }
-                }
+                Icon(Icons.Rounded.Lock, null, Modifier.size(48.dp), tint = Color.White)
+                OutlinedTextField(pin, { pin = it }, singleLine = true, label = { Text("PIN") },
+                    visualTransformation = PasswordVisualTransformation())
+                Button({
+                    if (pin == prefs().getString("pin", "")) { unlocked = true; unlockedNow = true }
+                    else toast("Bhul PIN")
+                }) { Text("Unlock") }
             }
         } }
     }
 
     @Composable
     private fun App() {
-        Splash()
         var tab by remember { mutableStateOf(0) }
+        Splash()
         Scaffold(bottomBar = {
-            NavigationBar {
-                NavigationBarItem(tab == 0, { tab = 0 }, { Icon(Icons.Default.Home, null) }, label = { Text("Files") })
-                NavigationBarItem(false, { scan() }, { Icon(Icons.Default.Add, null) }, label = { Text("Scan") })
-                NavigationBarItem(tab == 1, { tab = 1 }, { Icon(Icons.Default.Build, null) }, label = { Text("Tools") })
+            Surface(color = Color(0xE60B1F36), shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) {
+                Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(10.dp),
+                    Arrangement.SpaceEvenly, Alignment.CenterVertically) {
+                    Nav(Icons.Rounded.Home, "Files", tab == 0) { tab = 0 }
+                    Box(Modifier.size(68.dp).clip(CircleShape).background(brand).clickable { scan() }, Alignment.Center) {
+                        Icon(Icons.Rounded.CameraAlt, "Scan", Modifier.size(32.dp), tint = Color.White)
+                    }
+                    Nav(Icons.Rounded.GridView, "Tools", tab == 1) { tab = 1 }
+                }
             }
         }) { pad ->
-            Box(Modifier.padding(pad).fillMaxSize()) { AnimatedContent(tab, transitionSpec = { (fadeIn() + slideInHorizontally { if (targetState > initialState) it / 4 else -it / 4 }) togetherWith fadeOut() }, label = "tab") { if (it == 0) Files() else FlowTools() } }
+            Box(Modifier.padding(pad).fillMaxSize()) {
+                AnimatedContent(tab, label = "tab", transitionSpec = {
+                    (fadeIn() + slideInHorizontally { if (targetState > initialState) it / 4 else -it / 4 }) togetherWith fadeOut()
+                }) { if (it == 0) Files() else FlowTools() }
+            }
         }
     }
 
     @Composable
+    private fun Nav(icon: ImageVector, label: String, on: Boolean, click: () -> Unit) {
+        val color = if (on) MaterialTheme.colorScheme.primary else Color(0x99FFFFFF)
+        Column(Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = click).padding(24.dp, 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(icon, null, tint = color)
+            Text(label, color = color, style = MaterialTheme.typography.labelSmall)
+        }
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
     private fun Files() {
         var query by remember { mutableStateOf("") }
+        var sheet by remember { mutableStateOf<File?>(null) }
         var renaming by remember { mutableStateOf<File?>(null) }
         var moving by remember { mutableStateOf<File?>(null) }
         var newFolder by remember { mutableStateOf<String?>(null) }
         var newPin by remember { mutableStateOf<String?>(null) }
-        val shown = docs.filter {
-            (folder.isEmpty() || it.parentFile?.name == folder) &&
-                (it.name.contains(query, true) ||
-                    textFile(it).let { t -> t.exists() && t.readText().contains(query, true) })
-        }
-        Column(Modifier.padding(horizontal = 16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Cam Doc", Modifier.weight(1f).padding(vertical = 12.dp),
-                    style = MaterialTheme.typography.headlineMedium)
-                TextButton({ startActivity(Intent(this@MainActivity, MoreActivity::class.java)) }) { Text("Manage") }
-            }
-            OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
-                shape = RoundedCornerShape(28.dp), placeholder = { Text("Search") })
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(listOf("") + folders()) { n ->
-                    FilterChip(folder == n, { folder = n }, { Text(n.ifEmpty { "Shob" }) })
+        val shown = docs.filter { (folder.isEmpty() || it.parentFile?.name == folder) &&
+            (it.name.contains(query, true) || textFile(it).let { t -> t.exists() && t.readText().contains(query, true) }) }
+        val last = recent.mapNotNull { p -> docs.find { it.path == p } }
+
+        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            item {
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(brand).padding(20.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Cam Doc", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                            Text("${docs.size} documents", style = MaterialTheme.typography.bodySmall)
+                        }
+                        IconButton({ startActivity(Intent(this@MainActivity, MoreActivity::class.java)) }) {
+                            Icon(Icons.Rounded.Inventory2, "Manage") }
+                        IconButton({ newPin = "" }) { Icon(Icons.Rounded.Lock, "PIN") }
+                    }
+                    TextField(query, { query = it }, Modifier.fillMaxWidth().padding(top = 12.dp), singleLine = true,
+                        leadingIcon = { Icon(Icons.Rounded.Search, null) }, placeholder = { Text("Search") },
+                        shape = CircleShape, colors = TextFieldDefaults.colors(
+                            focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent))
                 }
-                item { AssistChip({ newFolder = "" }, { Text("+ Folder") }) }
-                item { AssistChip({ newPin = "" }, { Text("PIN lock") }) }
             }
-            val last = recent.mapNotNull { path -> docs.find { it.path == path } }
-            if (query.isEmpty() && last.isNotEmpty()) {
+            item {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(listOf("") + folders()) { n ->
+                        FilterChip(folder == n, { folder = n }, { Text(n.ifEmpty { "All" }) }) }
+                    item { AssistChip({ newFolder = "" }, { Text("New folder") },
+                        leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, null, Modifier.size(18.dp)) }) }
+                }
+            }
+            if (query.isEmpty() && last.isNotEmpty()) item {
                 Text("Recent", style = MaterialTheme.typography.titleMedium)
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    last.forEach { f ->
-                        ElevatedCard(Modifier.width(130.dp).pop().clickable { open(f) }) {
-                            Text(f.nameWithoutExtension, Modifier.padding(10.dp), maxLines = 2)
-                        }
-                    }
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(last) { f -> Card(Modifier.width(140.dp).clickable { open(f) }) {
+                        Text(f.nameWithoutExtension, Modifier.padding(14.dp), maxLines = 2) } }
                 }
             }
-            if (shown.isEmpty()) Box(Modifier.fillMaxSize(), Alignment.Center) {
-                Text("Kono document nei\nNiche Scan chapun", textAlign = TextAlign.Center)
+            if (shown.isEmpty()) item {
+                Column(Modifier.fillMaxWidth().padding(48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(Icons.Rounded.DocumentScanner, null, Modifier.size(64.dp), tint = Color(0x66FFFFFF))
+                    Text("Scan button chepe shuru korun")
+                }
             }
-            LazyColumn(contentPadding = PaddingValues(vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(shown, key = { it.path }) { f ->
-                    var menu by remember { mutableStateOf(false) }
-                    val image by produceState<ImageBitmap?>(null, f.path, f.lastModified()) {
-                        value = withContext(Dispatchers.IO) { thumb(f) }
-                    }
-                    Card(Modifier.animateItem().fillMaxWidth().clickable { open(f) }) {
-                        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(54.dp, 72.dp).clip(RoundedCornerShape(6.dp)), Alignment.Center) {
-                                image?.let { Image(it, null, Modifier.fillMaxSize()) } ?: Text("PDF")
-                            }
-                            Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                                Text(f.nameWithoutExtension, maxLines = 2)
-                                Text("${f.length() / 1024} KB", style = MaterialTheme.typography.bodySmall)
-                            }
-                            Box {
-                                TextButton({ menu = true }) { Icon(Icons.Default.MoreVert, "Menu") }
-                                DropdownMenu(menu, { menu = false }) {
-                                    listOf("Edit", "OCR", "Share", "Print", "Rename", "Move", "Delete").forEach { a ->
-                                        DropdownMenuItem({ Text(a) }, {
-                                            menu = false
-                                            when (a) {
-                                                "Edit" -> startActivity(Intent(this@MainActivity, EditActivity::class.java).putExtra("path", f.path))
-                                                "OCR" -> read(f)
-                                                "Move" -> moving = f
-                                                "Share" -> send(f, Intent.ACTION_SEND)
-                                                "Print" -> print(f)
-                                                "Rename" -> renaming = f
-                                                else -> { trash(this@MainActivity, f); refresh(); toast("Recycle bin e gelo") }
-                                            }
-                                        })
-                                    }
-                                }
-                            }
+            items(shown, key = { it.path }) { f ->
+                val image by produceState<ImageBitmap?>(null, f.path, f.lastModified()) {
+                    value = withContext(Dispatchers.IO) { thumb(f) } }
+                Card(Modifier.animateItem().fillMaxWidth().clickable { open(f) }, shape = RoundedCornerShape(22.dp)) {
+                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(56.dp, 74.dp).clip(RoundedCornerShape(10.dp)), Alignment.Center) {
+                            image?.let { Image(it, null, Modifier.fillMaxSize()) }
+                                ?: Icon(Icons.Rounded.PictureAsPdf, null)
                         }
+                        Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                            Text(f.nameWithoutExtension, maxLines = 2, fontWeight = FontWeight.Medium)
+                            Text(SimpleDateFormat("dd MMM, hh:mm a", Locale.US).format(Date(f.lastModified())) +
+                                "  •  ${f.length() / 1024} KB", style = MaterialTheme.typography.bodySmall)
+                        }
+                        IconButton({ sheet = f }) { Icon(Icons.Rounded.MoreVert, "Menu") }
                     }
                 }
             }
         }
-        if (busy) AlertDialog(onDismissRequest = {}, confirmButton = {},
-            title = { Text("Lekha porchi...") }, text = { LinearProgressIndicator() })
+
+        sheet?.let { f ->
+            ModalBottomSheet({ sheet = null }, containerColor = Color(0xFF102A45), contentColor = Color.White) {
+                listOf("Edit" to Icons.Rounded.Edit, "OCR" to Icons.Rounded.TextSnippet,
+                    "Share" to Icons.Rounded.Share, "Print" to Icons.Rounded.Print,
+                    "Rename" to Icons.Rounded.DriveFileRenameOutline, "Move" to Icons.Rounded.DriveFileMove,
+                    "Delete" to Icons.Rounded.Delete).forEach { (a, icon) ->
+                    Row(Modifier.fillMaxWidth().clickable {
+                        sheet = null
+                        when (a) {
+                            "Edit" -> startActivity(Intent(this@MainActivity, EditActivity::class.java).putExtra("path", f.path))
+                            "OCR" -> read(f)
+                            "Share" -> send(f, Intent.ACTION_SEND)
+                            "Print" -> printPdf(f)
+                            "Rename" -> renaming = f
+                            "Move" -> moving = f
+                            else -> { trash(this@MainActivity, f); refresh(); toast("Recycle bin e gelo") }
+                        }
+                    }.padding(24.dp, 14.dp)) { Icon(icon, null); Text(a, Modifier.padding(start = 18.dp)) }
+                }
+            }
+        }
+        if (busy) AlertDialog({}, {}, title = { Text("Lekha porchi...") }, text = { LinearProgressIndicator() })
         result?.let { text ->
-            AlertDialog(onDismissRequest = { result = null },
-                text = { Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
-                    Text(text.ifEmpty { "Kono lekha paoa jay ni" }) } },
-                confirmButton = { TextButton({
-                    getSystemService(ClipboardManager::class.java)
-                        .setPrimaryClip(ClipData.newPlainText("OCR", text))
-                    result = null
-                }) { Text("Copy") } })
+            AlertDialog({ result = null }, { TextButton({
+                getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("OCR", text))
+                result = null
+            }) { Text("Copy") } }, text = { Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
+                Text(text.ifEmpty { "Kono lekha paoa jay ni" }) } })
         }
         moving?.let { f ->
-            AlertDialog(onDismissRequest = { moving = null }, confirmButton = {},
-                title = { Text("Kothay niben?") },
-                text = { Column(Modifier.verticalScroll(rememberScrollState())) {
-                    (listOf("") + folders()).forEach { n ->
-                        TextButton({
-                            val target = File(File(dir, n), f.name)
-                            if (!target.exists()) f.renameTo(target)
-                            refresh(); moving = null
-                        }) { Text(n.ifEmpty { "Kono folder na" }) }
-                    }
-                } })
+            AlertDialog({ moving = null }, {}, title = { Text("Move to") }, text = {
+                Column { (listOf("") + folders()).forEach { n -> TextButton({
+                    val target = File(File(dir, n), f.name)
+                    if (!target.exists()) f.renameTo(target)
+                    refresh(); moving = null
+                }) { Text(n.ifEmpty { "No folder" }) } } } })
         }
-        newFolder?.let { name ->
-            AlertDialog(onDismissRequest = { newFolder = null }, title = { Text("Notun folder") },
-                text = { OutlinedTextField(name, { newFolder = it }, singleLine = true) },
-                confirmButton = { TextButton({
-                    val clean = name.replace("/", "_").replace(".", "_").trim()
-                    if (clean.isNotEmpty()) { File(dir, clean).mkdirs(); folder = clean }
-                    newFolder = null
-                }) { Text("Create") } })
-        }
-        newPin?.let { pin ->
-            AlertDialog(onDismissRequest = { newPin = null },
-                title = { Text("Notun PIN (khali = lock bondho)") },
-                text = { OutlinedTextField(pin, { newPin = it }, singleLine = true) },
-                confirmButton = { TextButton({
-                    prefs().edit().putString("pin", pin.trim()).apply()
-                    unlocked = true; newPin = null
-                }) { Text("Save") } })
-        }
-        renaming?.let { f ->
-            var name by remember(f) { mutableStateOf(f.nameWithoutExtension) }
-            AlertDialog(onDismissRequest = { renaming = null }, title = { Text("Rename") },
-                text = { OutlinedTextField(name, { name = it }, singleLine = true) },
-                confirmButton = { TextButton({
-                    val clean = name.replace("/", "_").trim()
-                    val target = File(f.parentFile, "$clean.pdf")
-                    if (clean.isEmpty() || target.exists() || !f.renameTo(target)) toast("Ei naam deya jabe na")
-                    else textFile(f).renameTo(textFile(target))
-                    refresh(); renaming = null
-                }) { Text("Save") } })
-        }
+        renaming?.let { f -> Ask("Rename", f.nameWithoutExtension, { renaming = null }) { name ->
+            val target = File(f.parentFile, "${name.replace("/", "_")}.pdf")
+            if (name.isEmpty() || target.exists() || !f.renameTo(target)) toast("Ei naam deya jabe na")
+            else textFile(f).renameTo(textFile(target))
+            refresh()
+        } }
+        newFolder?.let { Ask("New folder", "", { newFolder = null }) { name ->
+            val clean = name.replace("/", "_").replace(".", "_")
+            if (clean.isNotEmpty()) { File(dir, clean).mkdirs(); folder = clean }
+        } }
+        newPin?.let { Ask("Notun PIN (khali = lock off)", "", { newPin = null }) { pin ->
+            prefs().edit().putString("pin", pin).apply(); unlocked = true
+        } }
     }
 
     @Composable
-    private fun Tools() {
-        val c = ToolsActivity::class.java
-        val p = PdfToolsActivity::class.java
-        val m = MoreActivity::class.java
-        val e = ExtraActivity::class.java
-        fun t(screen: Class<*>, vararg x: String) = x.map { Tool(it.substringBefore(" "), it.substringAfter(" "), screen) }
-        val groups = listOf(
-            "Scan & enhance" to t(m, "✨ Magic Color", "⬜ Grayscale", "⚫ B&W", "🪪 ID card", "👤 Business card") +
-                t(c, "🩹 Blur repair") + t(StudioActivity::class.java, "🎨 Photo Editor", "🔳 QR banao", "📜 PDF → Long image"),
-            "Convert" to t(c, "🖼 Image → PDF", "🖼 Image → JPG", "🖼 Image → PNG", "🖼 Image → WEBP", "🔤 Image → Text",
-                "📝 Image → Word", "📤 PDF → JPG", "📃 PDF → Text", "📘 PDF → Word", "📕 Word/PPT → PDF") + t(e, "📄 Text → PDF"),
-            "PDF" to t(p, "➕ Merge", "🔀 Reorder / Extract", "🗑 Delete pages", "✂ Split", "🔄 Rotate", "🗜 Compress",
-                "🔒 Lock", "🔓 Unlock", "🔢 Page number", "💧 Watermark") + t(e, "✍ Signature boshao"),
-            "Smart" to t(e, "🔳 QR / Barcode", "🛂 Passport MRZ", "🧾 Receipt jog koro", "📊 Expense CSV export",
-                "💾 Backup", "♻ Restore"))
-        LazyVerticalGrid(GridCells.Fixed(3), contentPadding = PaddingValues(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            groups.forEach { (title, list) ->
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Text(title, style = MaterialTheme.typography.titleMedium) }
-                items(list) { tool ->
-                    Card(Modifier.height(96.dp).pop().clickable {
-                        startActivity(Intent(this@MainActivity, tool.screen).putExtra("tool", tool.name)) }) {
-                        Column(Modifier.fillMaxSize().padding(6.dp), Arrangement.Center, Alignment.CenterHorizontally) {
-                            Text(tool.icon, fontSize = 26.sp)
-                            Text(tool.name, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium)
-                        }
-                    }
-                }
-            }
-        }
+    private fun Ask(title: String, start: String, close: () -> Unit, done: (String) -> Unit) {
+        var value by remember { mutableStateOf(start) }
+        AlertDialog(close, { TextButton({ done(value.trim()); close() }) { Text("Save") } },
+            title = { Text(title) }, text = { OutlinedTextField(value, { value = it }, singleLine = true) })
     }
 }
