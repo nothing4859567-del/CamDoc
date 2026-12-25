@@ -27,5 +27,6 @@
         <activity android:name=".PlusActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
         <activity android:name=".Plus2Activity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
         <activity android:name=".VaultActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
+        <activity android:name=".MarkActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
     </application>
 </manifest>

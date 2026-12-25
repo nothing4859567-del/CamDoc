@@ -276,7 +276,7 @@ class MainActivity : ComponentActivity() {
 
         sheet?.let { f ->
             ModalBottomSheet({ sheet = null }, containerColor = Color(0xFF102A45), contentColor = Color.White) {
-                listOf("Edit" to Icons.Rounded.Edit, "OCR" to Icons.Rounded.TextSnippet,
+                listOf("Mark" to Icons.Rounded.Draw, "Edit" to Icons.Rounded.Edit, "OCR" to Icons.Rounded.TextSnippet,
                     "Share" to Icons.Rounded.Share, "Print" to Icons.Rounded.Print,
                     "Rename" to Icons.Rounded.DriveFileRenameOutline, "Move" to Icons.Rounded.DriveFileMove,
                     "Delete" to Icons.Rounded.Delete).forEach { (a, icon) ->
@@ -284,6 +284,7 @@ class MainActivity : ComponentActivity() {
                         sheet = null
                         when (a) {
                             "Edit" -> startActivity(Intent(this@MainActivity, EditActivity::class.java).putExtra("path", f.path))
+                            "Mark" -> startActivity(Intent(this@MainActivity, MarkActivity::class.java).putExtra("path", f.path))
                             "OCR" -> read(f)
                             "Share" -> send(f, Intent.ACTION_SEND)
                             "Print" -> printPdf(f)
