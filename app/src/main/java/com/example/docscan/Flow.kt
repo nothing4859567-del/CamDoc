@@ -73,6 +73,7 @@ private fun sections(): List<Section> {
         Section("Secure", Color(0xFFFFD166), listOf(Item("Locked folder", "Locked folder", Icons.Rounded.Lock, VaultActivity::class.java), Item("Secure backup", "Secure backup", Icons.Rounded.Shield, VaultActivity::class.java))),
         Section("Edit", Color(0xFF6EE7F9), listOf(Item("Mark & hide", "Mark", Icons.Rounded.Draw, MarkActivity::class.java))),
         Section("Organize", Color(0xFFB8F27C), listOf(Item("Tags & merge", "Organize", Icons.Rounded.Label, OrganizeActivity::class.java))),
+        Section("OCR pro", Color(0xFFFFB86B), listOf(Item("Searchable PDF", "Searchable PDF", Icons.Rounded.FindInPage, OcrProActivity::class.java), Item("OCR edit", "OCR edit", Icons.Rounded.EditNote, OcrProActivity::class.java))),
         Section("Utility", Color(0xFFC3A6FF), listOf(
             Item("Expense CSV", "Expense CSV export", Icons.Rounded.TableChart, e),
             Item("Backup", "Backup", Icons.Rounded.Backup, e),
