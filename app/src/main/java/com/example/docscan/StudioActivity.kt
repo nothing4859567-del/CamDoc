@@ -119,7 +119,7 @@ class StudioActivity : ComponentActivity() {
             pick.launch(arrayOf(if (tool == "Photo Editor") "image/*" else "application/pdf"))
         setContent {
             MaterialTheme(colorScheme = camColors) {
-                Surface(Modifier.fillMaxSize()) {
+                CamSurface(intent.getStringExtra("tool") ?: "Studio") {
                     Column(Modifier.safeDrawingPadding().padding(16.dp)) {
                         if (tool == "QR banao") {
                             OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), label = { Text("Lekha ba link") })

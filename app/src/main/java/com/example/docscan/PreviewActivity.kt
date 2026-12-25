@@ -92,7 +92,7 @@ class PreviewActivity : ComponentActivity() {
         val saved = getSharedPreferences("out", MODE_PRIVATE).getString("folder", "CamDoc")!!
         setContent {
             MaterialTheme(colorScheme = camColors) {
-                Surface(Modifier.fillMaxSize()) {
+                CamSurface(intent.getStringExtra("tool") ?: "Preview") {
                     var folder by remember { mutableStateOf(saved) }
                     val data by produceState(emptyList<Bitmap>() to "Loading...") {
                         value = withContext(Dispatchers.IO) { preview(file) }

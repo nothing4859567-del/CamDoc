@@ -23,10 +23,6 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.zip.*
 import kotlin.concurrent.thread
 
-@Composable
-fun Busy() {
-    AlertDialog({}, {}, title = { Text("Kaj cholche...") }, text = { LinearProgressIndicator() })
-}
 
 private val backing = AtomicBoolean(false)
 

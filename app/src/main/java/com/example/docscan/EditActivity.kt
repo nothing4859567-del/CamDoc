@@ -58,7 +58,7 @@ class EditActivity : ComponentActivity() {
         }
         setContent {
             MaterialTheme(colorScheme = camColors) {
-                Surface(Modifier.fillMaxSize()) {
+                CamSurface(intent.getStringExtra("tool") ?: "Edit") {
                     Column(Modifier.safeDrawingPadding().padding(16.dp)) {
                         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             itemsIndexed(list, key = { _, p -> p.index }) { i, page ->

@@ -163,7 +163,7 @@ class MoreActivity : ComponentActivity() {
         val prefs = getSharedPreferences("pins", MODE_PRIVATE)
         setContent {
             MaterialTheme(colorScheme = camColors) {
-                Surface(Modifier.fillMaxSize()) { Screen(prefs.getStringSet("p", emptySet())!!.toSet()) {
+                CamSurface(intent.getStringExtra("tool") ?: "Files") { Screen(prefs.getStringSet("p", emptySet())!!.toSet()) {
                     prefs.edit().putStringSet("p", it).apply()
                 } }
             }

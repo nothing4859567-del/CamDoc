@@ -178,7 +178,7 @@ class ExtraActivity : ComponentActivity() {
         val only = intent.getStringExtra("tool")
         setContent {
             MaterialTheme(colorScheme = camColors) {
-                Surface(Modifier.fillMaxSize()) {
+                CamSurface(intent.getStringExtra("tool") ?: "Utility") {
                     Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
                         if (busy) Busy()
                         if (only == null || only == "Signature boshao") {

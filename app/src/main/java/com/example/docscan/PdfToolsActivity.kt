@@ -165,9 +165,8 @@ class PdfToolsActivity : ComponentActivity() {
             "Compress", "Lock", "Unlock", "Page number", "Watermark")
         setContent {
             MaterialTheme(colorScheme = camColors) {
-                Surface(Modifier.fillMaxSize()) {
+                CamSurface(intent.getStringExtra("tool") ?: "PDF tools") {
                     Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
-                        Text("PDF Tools", style = MaterialTheme.typography.headlineSmall)
                         OutlinedTextField(value, { value = it }, Modifier.fillMaxWidth(), singleLine = true,
                             label = { Text("Page (3,1,5-7) / password / watermark") })
                         if (busy) Busy()

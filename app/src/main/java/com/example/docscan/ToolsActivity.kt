@@ -141,9 +141,8 @@ class ToolsActivity : ComponentActivity() {
         val office = "application/vnd.openxmlformats-officedocument."
         setContent {
             MaterialTheme(colorScheme = camColors) {
-                Surface(Modifier.fillMaxSize()) {
+                CamSurface(intent.getStringExtra("tool") ?: "Convert") {
                     Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
-                        Text("Tools 2.0-test", style = MaterialTheme.typography.headlineSmall)
                         Row { Checkbox(useScan, { useScan = it }); Text("PDF tool e shesh scan nao", Modifier.padding(top = 12.dp)) }
                         if (busy) Busy()
                         tools.forEach { name ->
