@@ -31,5 +31,6 @@
         <activity android:name=".OrganizeActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
         <activity android:name=".OcrProActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
         <activity android:name=".ModeActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
+        <activity android:name=".OfficeActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
     </application>
 </manifest>

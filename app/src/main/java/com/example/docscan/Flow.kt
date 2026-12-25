@@ -75,6 +75,7 @@ private fun sections(): List<Section> {
         Section("Organize", Color(0xFFB8F27C), listOf(Item("Tags & merge", "Organize", Icons.Rounded.Label, OrganizeActivity::class.java))),
         Section("OCR pro", Color(0xFFFFB86B), listOf(Item("Searchable PDF", "Searchable PDF", Icons.Rounded.FindInPage, OcrProActivity::class.java), Item("OCR edit", "OCR edit", Icons.Rounded.EditNote, OcrProActivity::class.java))),
         Section("Scan modes", Color(0xFF8EA8FF), listOf(Item("Book", "Book", Icons.Rounded.MenuBook, ModeActivity::class.java), Item("Whiteboard", "Whiteboard", Icons.Rounded.Dashboard, ModeActivity::class.java), Item("ID both sides", "ID both sides", Icons.Rounded.Badge, ModeActivity::class.java), Item("Auto name", "Auto name", Icons.Rounded.DriveFileRenameOutline, ModeActivity::class.java))),
+        Section("Office", Color(0xFFFF9F80), listOf(Item("PDF to PPT", "PDF to PPT", Icons.Rounded.Slideshow, OfficeActivity::class.java), Item("Table to Excel", "Table to Excel", Icons.Rounded.TableChart, OfficeActivity::class.java))),
         Section("Utility", Color(0xFFC3A6FF), listOf(
             Item("Expense CSV", "Expense CSV export", Icons.Rounded.TableChart, e),
             Item("Backup", "Backup", Icons.Rounded.Backup, e),
