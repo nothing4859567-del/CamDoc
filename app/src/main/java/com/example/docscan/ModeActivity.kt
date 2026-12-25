@@ -42,7 +42,7 @@ class ModeActivity : ComponentActivity() {
         if (tool == "ID both sides") options.setPageLimit(2)
         GmsDocumentScanning.getClient(options.build()).getStartScanIntent(this)
             .addOnSuccessListener { scanned.launch(IntentSenderRequest.Builder(it).build()) }
-            .addOnFailureListener { toast("Scanner chalu hoy ni") }
+            .addOnFailureListener { toast("Could not start the scanner") }
     }
 
     private fun load(u: Uri): Bitmap {
@@ -113,8 +113,8 @@ class ModeActivity : ComponentActivity() {
             }
             runOnUiThread {
                 busy = false
-                r.onSuccess { toast("Files e save hoyeche"); finish() }
-                    .onFailure { toast("Hoy ni: ${it.message}") }
+                r.onSuccess { toast("Saved to Files"); finish() }
+                    .onFailure { toast("Failed: ${it.message}") }
             }
         }
     }
@@ -135,18 +135,18 @@ class ModeActivity : ComponentActivity() {
                 }
                 text.lines().map { it.replace(Regex("[\\\\/:*?\"<>|.]"), " ").trim() }
                     .firstOrNull { line -> line.count { it.isLetter() } >= 4 }?.take(40)?.trim()
-                    ?: error("Naam dewar moto lekha paoa jay ni")
+                    ?: error("No suitable text for a name")
             }
             runOnUiThread {
                 busy = false
-                r.onSuccess { suggestion = f to it }.onFailure { toast("Hoy ni: ${it.message}") }
+                r.onSuccess { suggestion = f to it }.onFailure { toast("Failed: ${it.message}") }
             }
         }
     }
 
     private fun rename(f: File, name: String) {
         val target = File(f.parentFile, "$name.pdf")
-        if (name.isEmpty() || '/' in name || target.exists() || !f.renameTo(target)) toast("Ei naam deya jabe na")
+        if (name.isEmpty() || '/' in name || target.exists() || !f.renameTo(target)) toast("This name cannot be used")
         else {
             File(filesDir, "text/${f.nameWithoutExtension}.txt").renameTo(File(filesDir, "text/$name.txt"))
             version++
@@ -171,18 +171,18 @@ class ModeActivity : ComponentActivity() {
                                 Card(Modifier.fillMaxWidth()) {
                                     Column(Modifier.padding(12.dp)) {
                                         Text(f.nameWithoutExtension)
-                                        TextButton({ suggest(f) }, enabled = !busy) { Text("Naam suggest koro") }
+                                        TextButton({ suggest(f) }, enabled = !busy) { Text("Suggest name") }
                                     }
                                 }
                             }
                         }
                     } else Column(Modifier.padding(16.dp)) {
-                        if (!busy) Button({ scan() }) { Text("Scan koro") }
+                        if (!busy) Button({ scan() }) { Text("Scan") }
                     }
                     suggestion?.let { (f, first) ->
                         var name by remember(f) { mutableStateOf(first) }
                         AlertDialog(onDismissRequest = { suggestion = null },
-                            title = { Text("Notun naam") },
+                            title = { Text("New name") },
                             text = { OutlinedTextField(name, { name = it }, singleLine = true) },
                             confirmButton = { TextButton({ rename(f, name.trim()); suggestion = null }) {
                                 Text("Rename") } })

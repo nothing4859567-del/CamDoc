@@ -45,7 +45,7 @@ class MarkActivity : ComponentActivity() {
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
 
     private fun attempt(block: () -> Unit) {
-        try { block() } catch (e: Exception) { toast("Hoy ni: ${e.message}") }
+        try { block() } catch (e: Exception) { toast("Failed: ${e.message}") }
     }
 
     private fun <T> renderer(f: File, block: (android.graphics.pdf.PdfRenderer) -> T): T =
@@ -133,8 +133,8 @@ class MarkActivity : ComponentActivity() {
             }
             runOnUiThread {
                 busy = false
-                r.onSuccess { toast("Files e notun copy save hoyeche"); finish() }
-                    .onFailure { toast("Save hoy ni: ${it.message}") }
+                r.onSuccess { toast("New copy saved to Files"); finish() }
+                    .onFailure { toast("Could not save: ${it.message}") }
             }
         }
     }
@@ -184,7 +184,7 @@ class MarkActivity : ComponentActivity() {
                                 }
                             }
                             if (mode == "Stamp") OutlinedTextField(label, { label = it }, Modifier.fillMaxWidth(),
-                                singleLine = true, label = { Text("Stamp er lekha, tarpor page e tap") })
+                                singleLine = true, label = { Text("Stamp text, then tap the page") })
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 TextButton({ index-- }, enabled = index > 0) { Text("Prev") }
                                 Text("${index + 1}/$total")

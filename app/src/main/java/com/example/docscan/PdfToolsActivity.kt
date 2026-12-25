@@ -39,8 +39,8 @@ class PdfToolsActivity : ComponentActivity() {
         ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if (uri != null) try {
             contentResolver.openOutputStream(uri)!!.use { o -> result!!.inputStream().use { it.copyTo(o) } }
-            toast("Save hoyeche")
-        } catch (e: Exception) { toast("Save hoy ni") }
+            toast("Saved")
+        } catch (e: Exception) { toast("Could not save") }
     }
 
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
@@ -49,7 +49,7 @@ class PdfToolsActivity : ComponentActivity() {
         if (value.isBlank()) return emptyList()
         return value.split(",").flatMap { part ->
             val r = part.trim().split("-").map { it.trim().toInt() }
-            require(r.all { it in 1..total }) { "Page 1 theke $total er moddhe din" }
+            require(r.all { it in 1..total }) { "Enter pages from 1 to $total" }
             (r.first()..r.last()).map { it - 1 }
         }.distinct()
     }
@@ -61,7 +61,7 @@ class PdfToolsActivity : ComponentActivity() {
         } }
         val out = File(work, "CamDoc_${System.currentTimeMillis()}." + if (tool == "Split") "zip" else "pdf")
         if (tool == "Merge") {
-            require(files.size > 1) { "Kompokkhe 2 ta PDF nin" }
+            require(files.size > 1) { "Choose at least 2 PDFs" }
             PDFMergerUtility().apply {
                 files.forEach { addSource(it) }
                 destinationFileName = out.path
@@ -74,9 +74,9 @@ class PdfToolsActivity : ComponentActivity() {
             when (tool) {
                 "Reorder / Extract", "Delete pages" -> {
                     val list = pageList(total)
-                    require(list.isNotEmpty()) { "Page number likhun" }
+                    require(list.isNotEmpty()) { "Enter page numbers" }
                     val keep = if (tool == "Delete pages") (0 until total).filter { it !in list } else list
-                    require(keep.isNotEmpty()) { "Shob page delete kora jabe na" }
+                    require(keep.isNotEmpty()) { "You cannot delete every page" }
                     PDDocument().use { new -> keep.forEach { new.importPage(doc.getPage(it)) }; new.save(out) }
                 }
                 "Split" -> ZipOutputStream(out.outputStream()).use { zip ->
@@ -107,14 +107,14 @@ class PdfToolsActivity : ComponentActivity() {
                     new.save(out)
                 }
                 "Lock" -> {
-                    require(value.length >= 4) { "Kompokkhe 4 okkhorer password din" }
+                    require(value.length >= 4) { "Use at least 4 characters" }
                     doc.protect(StandardProtectionPolicy(value, value, AccessPermission()).apply { encryptionKeyLength = 128 })
                     doc.save(out)
                 }
                 "Unlock" -> { doc.isAllSecurityToBeRemoved = true; doc.save(out) }
                 else -> {
                     val mark = tool == "Watermark"
-                    require(!mark || value.isNotBlank() && value.all { it in ' '..'~' }) { "English e lekha din" }
+                    require(!mark || value.isNotBlank() && value.all { it in ' '..'~' }) { "Enter English text" }
                     for (i in 0 until total) {
                         val page = doc.getPage(i)
                         val box = page.cropBox
@@ -147,7 +147,7 @@ class PdfToolsActivity : ComponentActivity() {
             runOnUiThread {
                 busy = false
                 r.onSuccess { deliver(it) }
-                    .onFailure { toast("Hoy ni: ${it.message}") }
+                    .onFailure { toast("Failed: ${it.message}") }
             }
         }
     }

@@ -37,7 +37,7 @@ class PreviewActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= 30) startActivity(Intent(
             Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName")))
         else requestPermissions(arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE), 1)
-        toast("Permission din, tarpor abar Save chapun")
+        toast("Allow access, then tap Save again")
     }
 
     private fun save(file: File, folder: String) {
@@ -52,7 +52,7 @@ class PreviewActivity : ComponentActivity() {
             MediaScannerConnection.scanFile(this, arrayOf(target.path), null, null)
             getSharedPreferences("out", MODE_PRIVATE).edit().putString("folder", name).apply()
             toast("Save: $name/${target.name}")
-        } catch (e: Exception) { toast("Save hoy ni: ${e.message}") }
+        } catch (e: Exception) { toast("Could not save: ${e.message}") }
     }
 
     private fun send(file: File, action: String) {
@@ -61,7 +61,7 @@ class PreviewActivity : ComponentActivity() {
         val i = Intent(action).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         if (action == Intent.ACTION_SEND) i.setType(type).putExtra(Intent.EXTRA_STREAM, uri)
         else i.setDataAndType(uri, type)
-        try { startActivity(Intent.createChooser(i, file.name)) } catch (e: Exception) { toast("App paoa jay ni") }
+        try { startActivity(Intent.createChooser(i, file.name)) } catch (e: Exception) { toast("No app found") }
     }
 
     private fun preview(f: File): Pair<List<Bitmap>, String> = runCatching {
@@ -75,16 +75,16 @@ class PreviewActivity : ComponentActivity() {
                         b.eraseColor(Color.WHITE)
                         p.render(b, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                         b
-                    } } to "Mot ${r.pageCount} page"
+                    } } to "Total ${r.pageCount} page"
                 }
             }
             "txt", "csv" -> emptyList<Bitmap>() to f.readText().take(3000)
             "docx" -> emptyList<Bitmap>() to officeText(f).take(3000)
             "zip" -> emptyList<Bitmap>() to ZipFile(f).use { z ->
                 z.entries().asSequence().joinToString("\n") { it.name } }
-            else -> emptyList<Bitmap>() to "Preview nei"
+            else -> emptyList<Bitmap>() to "No preview"
         }
-    }.getOrElse { emptyList<Bitmap>() to "Preview dekhano gelo na (lock kora hote pare)" }
+    }.getOrElse { emptyList<Bitmap>() to "No preview (file may be locked)" }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

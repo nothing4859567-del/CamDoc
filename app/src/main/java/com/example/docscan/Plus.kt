@@ -152,7 +152,7 @@ class PlusActivity : ComponentActivity() {
             }
             runOnUiThread {
                 busy = false
-                r.onSuccess { deliver(it); finish() }.onFailure { toast("Hoy ni: ${it.message}") }
+                r.onSuccess { deliver(it); finish() }.onFailure { toast("Failed: ${it.message}") }
             }
         }
     }
@@ -181,7 +181,7 @@ class PlusActivity : ComponentActivity() {
                                 prefs.edit().putBoolean("on", it).apply()
                                 if (it && !canWrite(this@PlusActivity)) allow() else autoBackup(this@PlusActivity)
                             })
-                            Text("Backup jabe CamDoc/Backup folder e. Ei ZIP lock kora na.")
+                            Text("Backups go to CamDoc/Backup. The ZIP is not locked.")
                         }
                         if (busy) Busy()
                     }

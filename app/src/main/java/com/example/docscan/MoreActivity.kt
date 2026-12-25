@@ -42,8 +42,8 @@ class MoreActivity : ComponentActivity() {
     private val save = registerForActivityResult(ActivityResultContracts.CreateDocument("image/jpeg")) { uri ->
         if (uri != null) try {
             contentResolver.openOutputStream(uri)!!.use { o -> output!!.inputStream().use { it.copyTo(o) } }
-            toast("Save hoyeche")
-        } catch (e: Exception) { toast("Save hoy ni") }
+            toast("Saved")
+        } catch (e: Exception) { toast("Could not save") }
     }
 
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
@@ -89,7 +89,7 @@ class MoreActivity : ComponentActivity() {
     }
 
     private fun idCard(uris: List<Uri>) {
-        require(uris.size == 2) { "Thik 2 ta chobi select korun" }
+        require(uris.size == 2) { "Select exactly 2 photos" }
         val doc = PdfDocument()
         val page = doc.startPage(PdfDocument.PageInfo.Builder(595, 842, 1).create())
         uris.forEachIndexed { n, u ->
@@ -123,7 +123,7 @@ class MoreActivity : ComponentActivity() {
         thread {
             val r = runCatching<() -> Unit> {
                 when (tool) {
-                    "ID card" -> { idCard(uris); { version++; toast("ID PDF list e save hoyeche") } }
+                    "ID card" -> { idCard(uris); { version++; toast("ID PDF saved to Files") } }
                     "Business card" -> {
                         val text = ocr(this) { read -> read(image(uris[0])) }
                         val next = { contact(text) }
@@ -139,7 +139,7 @@ class MoreActivity : ComponentActivity() {
             }
             runOnUiThread {
                 busy = false
-                r.mapCatching { it() }.onFailure { toast("Hoy ni: ${it.message}") }
+                r.mapCatching { it() }.onFailure { toast("Failed: ${it.message}") }
             }
         }
     }
@@ -229,7 +229,7 @@ class MoreActivity : ComponentActivity() {
         }
         if (confirm) AlertDialog(
             onDismissRequest = { confirm = false },
-            title = { Text("Chirotore delete korben?") },
+            title = { Text("Delete permanently?") },
             confirmButton = { TextButton({
                 selected.forEach { it.delete() }; confirm = false; done()
             }) { Text("Delete") } },

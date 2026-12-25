@@ -41,7 +41,7 @@ class OcrProActivity : ComponentActivity() {
             }
         }
         val api = TessBaseAPI()
-        check(api.init(base.absolutePath, "ben+eng")) { "OCR chalu hoy ni" }
+        check(api.init(base.absolutePath, "ben+eng")) { "Could not start OCR" }
         api.setVariable("user_defined_dpi", "200")
         return api
     }
@@ -75,7 +75,7 @@ class OcrProActivity : ComponentActivity() {
         } finally { api.recycle() }
         File(cacheDir, "$name.pdf").copyTo(File(docs, "$name.pdf"))
         File(filesDir, "text").apply { mkdirs() }.resolve("$name.txt").writeText(words.toString())
-        return "Files e save hoyeche: $name"
+        return "Saved to Files: $name"
     }
 
     private fun read(input: File): String {
@@ -101,7 +101,7 @@ class OcrProActivity : ComponentActivity() {
             runOnUiThread {
                 busy = false
                 r.onSuccess { if (tool == "Searchable PDF") status = it else { status = ""; text = it } }
-                    .onFailure { toast("Hoy ni: ${it.message}") }
+                    .onFailure { toast("Failed: ${it.message}") }
             }
         }
     }
@@ -116,7 +116,7 @@ class OcrProActivity : ComponentActivity() {
                 else -> f.writeText(value)
             }
             deliver(f)
-        } catch (e: Exception) { toast("Hoy ni: ${e.message}") }
+        } catch (e: Exception) { toast("Failed: ${e.message}") }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -136,7 +136,7 @@ class OcrProActivity : ComponentActivity() {
                                 Button({ export("txt") }) { Text("TXT") }
                             }
                         }
-                        if (!busy) TextButton({ pick.launch(arrayOf("application/pdf")) }) { Text("PDF bachun") }
+                        if (!busy) TextButton({ pick.launch(arrayOf("application/pdf")) }) { Text("Choose PDF") }
                     }
                     if (busy) Busy()
                 }

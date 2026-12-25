@@ -40,7 +40,7 @@ class StudioActivity : ComponentActivity() {
 
     private fun attempt(block: () -> Unit) {
         try { block() } catch (e: Throwable) {
-            Toast.makeText(this, "Hoy ni: ${e.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Failed: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -115,15 +115,15 @@ class StudioActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val tool = intent.getStringExtra("tool")
-        if (tool != "QR banao" && savedInstanceState == null)
+        if (tool != "Create QR" && savedInstanceState == null)
             pick.launch(arrayOf(if (tool == "Photo Editor") "image/*" else "application/pdf"))
         setContent {
             MaterialTheme(colorScheme = camColors) {
                 CamSurface(intent.getStringExtra("tool") ?: "Studio") {
                     Column(Modifier.safeDrawingPadding().padding(16.dp)) {
-                        if (tool == "QR banao") {
-                            OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), label = { Text("Lekha ba link") })
-                            Button({ attempt { export(qr(text)) } }, enabled = text.isNotBlank()) { Text("QR banao") }
+                        if (tool == "Create QR") {
+                            OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), label = { Text("Text or link") })
+                            Button({ attempt { export(qr(text)) } }, enabled = text.isNotBlank()) { Text("Create QR") }
                         } else base?.let { src ->
                             val shown = remember(src, bright, contrast, color, tilt, text, lines.size) { render(src) }
                             Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) {
@@ -144,7 +144,7 @@ class StudioActivity : ComponentActivity() {
                                             Matrix().apply { postRotate(90f) }, true)
                                         lines.clear()
                                     }) { Text("Rotate") }
-                                    TextButton({ lines.clear() }) { Text("Pen muchho") }
+                                    TextButton({ lines.clear() }) { Text("Clear pen") }
                                     Button({ attempt { export(render(src)) } }) { Text("Done") }
                                 }
                                 Knob("Brightness", bright, -100f..100f) { bright = it }
@@ -152,7 +152,7 @@ class StudioActivity : ComponentActivity() {
                                 Knob("Color", color, 0f..2f) { color = it }
                                 Knob("Straighten", tilt, -15f..15f) { tilt = it }
                                 OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), singleLine = true,
-                                    label = { Text("Chobi te lekha") })
+                                    label = { Text("Text on photo") })
                             }
                         }
                     }

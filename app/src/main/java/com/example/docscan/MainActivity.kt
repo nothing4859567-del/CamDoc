@@ -74,7 +74,7 @@ class MainActivity : ComponentActivity() {
             contentResolver.openInputStream(uri)!!.use { i ->
                 File(File(dir, folder), "Scan_${stamp()}.pdf").outputStream().use { i.copyTo(it) } }
             refresh()
-        } catch (e: Exception) { toast("Save hoy ni") }
+        } catch (e: Exception) { toast("Could not save") }
     }
 
     private fun scan() {
@@ -83,7 +83,7 @@ class MainActivity : ComponentActivity() {
             .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL).build()
         GmsDocumentScanning.getClient(options).getStartScanIntent(this)
             .addOnSuccessListener { scanned.launch(IntentSenderRequest.Builder(it).build()) }
-            .addOnFailureListener { toast("Scanner chalu hoy ni") }
+            .addOnFailureListener { toast("Could not start the scanner") }
     }
 
     private fun send(f: File, action: String) {
@@ -91,7 +91,7 @@ class MainActivity : ComponentActivity() {
         val i = Intent(action).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         if (action == Intent.ACTION_SEND) i.setType("application/pdf").putExtra(Intent.EXTRA_STREAM, uri)
         else i.setDataAndType(uri, "application/pdf")
-        try { startActivity(Intent.createChooser(i, f.name)) } catch (e: Exception) { toast("App paoa jay ni") }
+        try { startActivity(Intent.createChooser(i, f.name)) } catch (e: Exception) { toast("No app found") }
     }
 
     private fun open(f: File) {
@@ -120,7 +120,7 @@ class MainActivity : ComponentActivity() {
         busy = true
         thread {
             val r = runCatching { ocr(applicationContext, f).also { textFile(f).writeText(it) } }
-            runOnUiThread { busy = false; r.onSuccess { result = it }.onFailure { toast("OCR hoy ni") } }
+            runOnUiThread { busy = false; r.onSuccess { result = it }.onFailure { toast("OCR failed") } }
         }
     }
 
@@ -145,7 +145,7 @@ class MainActivity : ComponentActivity() {
         }
         log.getString("lastCrash", null)?.let { error ->
             log.edit().remove("lastCrash").apply()
-            android.app.AlertDialog.Builder(this).setTitle("App crash korechilo").setMessage(error)
+            android.app.AlertDialog.Builder(this).setTitle("The app crashed").setMessage(error)
                 .setPositiveButton("Copy") { _, _ ->
                     getSystemService(ClipboardManager::class.java)
                         .setPrimaryClip(ClipData.newPlainText("crash", error))
@@ -161,7 +161,7 @@ class MainActivity : ComponentActivity() {
                     visualTransformation = PasswordVisualTransformation())
                 Button({
                     if (pin == prefs().getString("pin", "")) { unlocked = true; unlockedNow = true }
-                    else toast("Bhul PIN")
+                    else toast("Wrong PIN")
                 }) { Text("Unlock") }
                 if (Build.VERSION.SDK_INT >= 28) TextButton({ finger { unlocked = true; unlockedNow = true } }) { Text("Fingerprint") }
             }
@@ -172,6 +172,7 @@ class MainActivity : ComponentActivity() {
     private fun App() {
         var tab by remember { mutableStateOf(0) }
         Splash()
+        Welcome()
         Scaffold(bottomBar = {
             Surface(color = Color(0xE60B1F36), shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) {
                 Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(10.dp),
@@ -252,7 +253,7 @@ class MainActivity : ComponentActivity() {
             if (shown.isEmpty()) item {
                 Column(Modifier.fillMaxWidth().padding(48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(Icons.Rounded.DocumentScanner, null, Modifier.size(64.dp), tint = Color(0x66FFFFFF))
-                    Text("Scan button chepe shuru korun")
+                    Text("Tap the Scan button to start")
                 }
             }
             items(shown, key = { it.path }) { f ->
@@ -291,19 +292,19 @@ class MainActivity : ComponentActivity() {
                             "Print" -> printPdf(f)
                             "Rename" -> renaming = f
                             "Move" -> moving = f
-                            else -> { trash(this@MainActivity, f); refresh(); toast("Recycle bin e gelo") }
+                            else -> { trash(this@MainActivity, f); refresh(); toast("Moved to Recycle bin") }
                         }
                     }.padding(24.dp, 14.dp)) { Icon(icon, null); Text(a, Modifier.padding(start = 18.dp)) }
                 }
             }
         }
-        if (busy) AlertDialog({}, {}, title = { Text("Lekha porchi...") }, text = { LinearProgressIndicator() })
+        if (busy) AlertDialog({}, {}, title = { Text("Reading text...") }, text = { LinearProgressIndicator() })
         result?.let { text ->
             AlertDialog({ result = null }, { TextButton({
                 getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("OCR", text))
                 result = null
             }) { Text("Copy") } }, text = { Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
-                Text(text.ifEmpty { "Kono lekha paoa jay ni" }) } })
+                Text(text.ifEmpty { "No text found" }) } })
         }
         moving?.let { f ->
             AlertDialog({ moving = null }, {}, title = { Text("Move to") }, text = {
@@ -315,7 +316,7 @@ class MainActivity : ComponentActivity() {
         }
         renaming?.let { f -> Ask("Rename", f.nameWithoutExtension, { renaming = null }) { name ->
             val target = File(f.parentFile, "${name.replace("/", "_")}.pdf")
-            if (name.isEmpty() || target.exists() || !f.renameTo(target)) toast("Ei naam deya jabe na")
+            if (name.isEmpty() || target.exists() || !f.renameTo(target)) toast("This name cannot be used")
             else textFile(f).renameTo(textFile(target))
             refresh()
         } }
@@ -323,7 +324,7 @@ class MainActivity : ComponentActivity() {
             val clean = name.replace("/", "_").replace(".", "_")
             if (clean.isNotEmpty()) { File(dir, clean).mkdirs(); folder = clean }
         } }
-        newPin?.let { Ask("Notun PIN (khali = lock off)", "", { newPin = null }) { pin ->
+        newPin?.let { Ask("New PIN (empty = lock off)", "", { newPin = null }) { pin ->
             prefs().edit().putString("pin", pin).apply(); unlocked = true
         } }
     }

@@ -55,8 +55,8 @@ class ExtraActivity : ComponentActivity() {
         ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if (uri != null) try {
             contentResolver.openOutputStream(uri)!!.use { o -> output!!.inputStream().use { it.copyTo(o) } }
-            toast("Save hoyeche")
-        } catch (e: Exception) { toast("Save hoy ni") }
+            toast("Saved")
+        } catch (e: Exception) { toast("Could not save") }
     }
 
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
@@ -73,7 +73,7 @@ class ExtraActivity : ComponentActivity() {
 
     private fun mrz(text: String): String {
         val rows = text.lines().map { it.replace(" ", "") }.filter { it.length >= 40 && '<' in it }
-        require(rows.size >= 2) { "MRZ pora jay ni, porishkar chobi din" }
+        require(rows.size >= 2) { "Could not read MRZ, use a clearer photo" }
         val (a, b) = rows.takeLast(2)
         val name = a.drop(5).replace('<', ' ').trim().replace(Regex(" +"), " ")
         return "Name: $name\nPassport: ${b.substring(0, 9).replace("<", "")}\n" +
@@ -130,7 +130,7 @@ class ExtraActivity : ComponentActivity() {
             while (true) {
                 val e = z.nextEntry ?: break
                 val f = File(docs, e.name)
-                require(f.canonicalPath.startsWith(docs.canonicalPath + File.separator)) { "Kharap ZIP" }
+                require(f.canonicalPath.startsWith(docs.canonicalPath + File.separator)) { "Invalid ZIP" }
                 if (!e.isDirectory && f.extension == "pdf" && !f.exists()) {
                     f.parentFile!!.mkdirs()
                     f.outputStream().use { z.copyTo(it) }
@@ -147,7 +147,7 @@ class ExtraActivity : ComponentActivity() {
             val r = runCatching<() -> Unit> {
                 when (tool) {
                     "sign" -> { val f = sign(uri); { export(f) } }
-                    "restore" -> { val n = restore(uri); { toast("$n ta file fire eshche") } }
+                    "restore" -> { val n = restore(uri); { toast("$n files restored") } }
                     "text" -> {
                         val text = contentResolver.openInputStream(uri)!!.bufferedReader().use { it.readText() }
                         val f = File(cacheDir, "Text_${System.currentTimeMillis()}.pdf")
@@ -164,7 +164,7 @@ class ExtraActivity : ComponentActivity() {
             }
             runOnUiThread {
                 busy = false
-                r.mapCatching { it() }.onFailure { toast("Hoy ni: ${it.message}") }
+                r.mapCatching { it() }.onFailure { toast("Failed: ${it.message}") }
             }
         }
     }
@@ -181,8 +181,8 @@ class ExtraActivity : ComponentActivity() {
                 CamSurface(intent.getStringExtra("tool") ?: "Utility") {
                     Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
                         if (busy) Busy()
-                        if (only == null || only == "Signature boshao") {
-                            Text("Niche sign korun")
+                        if (only == null || only == "Add signature") {
+                            Text("Sign below")
                             Canvas(Modifier.fillMaxWidth().height(160.dp).background(Color.White).clipToBounds()
                                 .onSizeChanged { pad = it }
                                 .pointerInput(Unit) {
@@ -199,18 +199,18 @@ class ExtraActivity : ComponentActivity() {
                             if (only == null || label == only)
                                 Button(action, Modifier.fillMaxWidth(), enabled = !busy) { Text(label) }
                         }
-                        item("Signature boshao") {
-                            if (lines.isEmpty()) toast("Age sign korun") else open("sign", "application/pdf")
+                        item("Add signature") {
+                            if (lines.isEmpty()) toast("Sign first") else open("sign", "application/pdf")
                         }
                         item("QR / Barcode") {
                             GmsBarcodeScanning.getClient(this@ExtraActivity).startScan()
-                                .addOnSuccessListener { message = it.rawValue ?: "Kichu paoa jay ni" }
-                                .addOnFailureListener { toast("Scan hoy ni: ${it.message}") }
+                                .addOnSuccessListener { message = it.rawValue ?: "Nothing found" }
+                                .addOnFailureListener { toast("Scan failed: ${it.message}") }
                         }
                         item("Passport MRZ") { open("mrz", "image/*") }
-                        item("Receipt jog koro") { open("receipt", "image/*") }
+                        item("Add receipt") { open("receipt", "image/*") }
                         item("Expense CSV export") {
-                            if (csv.exists()) export(csv) else toast("Kono expense nei")
+                            if (csv.exists()) export(csv) else toast("No expenses yet")
                         }
                         item("Text → PDF") { open("text", "text/plain") }
                         item("Backup") { export(backup()) }
@@ -228,7 +228,7 @@ class ExtraActivity : ComponentActivity() {
                 }
                 expense?.let { row ->
                     AlertDialog(onDismissRequest = { expense = null },
-                        title = { Text("Date, dokan, taka") },
+                        title = { Text("Date, shop, amount") },
                         text = { OutlinedTextField(row, { expense = it }) },
                         confirmButton = { TextButton({
                             if (!csv.exists()) csv.writeText("\uFEFFDate,Shop,Amount\n")

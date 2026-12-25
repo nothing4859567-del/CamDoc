@@ -39,9 +39,9 @@ private fun sections(): List<Section> {
             Item("ID card", "ID card", Icons.Rounded.Badge, m),
             Item("Business card", "Business card", Icons.Rounded.ContactPage, m),
             Item("Passport", "Passport MRZ", Icons.Rounded.MenuBook, e),
-            Item("Receipt", "Receipt jog koro", Icons.Rounded.Receipt, e),
+            Item("Receipt", "Add receipt", Icons.Rounded.Receipt, e),
             Item("QR scan", "QR / Barcode", Icons.Rounded.QrCodeScanner, e),
-            Item("QR banao", "QR banao", Icons.Rounded.QrCode2, s))),
+            Item("Create QR", "Create QR", Icons.Rounded.QrCode2, s))),
         Section("Image", Color(0xFF7FB4FF), listOf(
             Item("Photo editor", "Photo Editor", Icons.Rounded.Palette, s),
             Item("Magic color", "Magic Color", Icons.Rounded.AutoAwesome, m),
@@ -72,7 +72,7 @@ private fun sections(): List<Section> {
             Item("Unlock", "Unlock", Icons.Rounded.LockOpen, p),
             Item("Page number", "Page number", Icons.Rounded.Numbers, p),
             Item("Watermark", "Watermark", Icons.Rounded.WaterDrop, p),
-            Item("Signature", "Signature boshao", Icons.Rounded.Draw, e))),
+            Item("Signature", "Add signature", Icons.Rounded.Draw, e))),
         Section("Plus", Color(0xFF7CE38B), listOf(Item("Chakri photo", "Chakri photo", Icons.Rounded.Portrait, PlusActivity::class.java), Item("Signature size", "Chakri signature", Icons.Rounded.Gesture, PlusActivity::class.java), Item("Collage", "Collage", Icons.Rounded.Dashboard, PlusActivity::class.java), Item("PDF grayscale", "PDF grayscale", Icons.Rounded.Contrast, PlusActivity::class.java), Item("Auto backup", "Auto backup", Icons.Rounded.CloudSync, PlusActivity::class.java))),
         Section("More", Color(0xFFFF9ECF), listOf(Item("Photo sheet", "Photo sheet", Icons.Rounded.Face, Plus2Activity::class.java), Item("2 page in 1", "2 page in 1", Icons.Rounded.ViewAgenda, Plus2Activity::class.java), Item("Reverse pages", "Reverse pages", Icons.Rounded.SwapVert, Plus2Activity::class.java), Item("Read aloud", "Read aloud", Icons.Rounded.RecordVoiceOver, Plus2Activity::class.java), Item("Cleaner", "Cleaner", Icons.Rounded.CleaningServices, Plus2Activity::class.java))),
         Section("Secure", Color(0xFFFFD166), listOf(Item("Locked folder", "Locked folder", Icons.Rounded.Lock, VaultActivity::class.java), Item("Secure backup", "Secure backup", Icons.Rounded.Shield, VaultActivity::class.java))),
@@ -104,7 +104,7 @@ fun FlowTools() {
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
             Text("Tools", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            Text("Chepe dhorle favorite", style = MaterialTheme.typography.bodySmall,
+            Text("Long press to add a favorite", style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         item {

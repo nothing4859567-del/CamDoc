@@ -32,8 +32,8 @@ class ToolsActivity : ComponentActivity() {
         ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if (uri != null) try {
             contentResolver.openOutputStream(uri)!!.use { o -> result!!.inputStream().use { it.copyTo(o) } }
-            toast("Save hoyeche")
-        } catch (e: Exception) { toast("Save hoy ni") }
+            toast("Saved")
+        } catch (e: Exception) { toast("Could not save") }
     }
 
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
@@ -97,7 +97,7 @@ class ToolsActivity : ComponentActivity() {
             else -> {
                 if (uris.isEmpty()) {
                     val last = File(filesDir, "docs").walk().filter { it.extension == "pdf" }
-                        .maxByOrNull { it.lastModified() } ?: error("Kono scan nei")
+                        .maxByOrNull { it.lastModified() } ?: error("No scans yet")
                     last.copyTo(input, true)
                 } else load()
                 when (tool) {
@@ -120,7 +120,7 @@ class ToolsActivity : ComponentActivity() {
             runOnUiThread {
                 busy = false
                 r.onSuccess { deliver(it) }
-                    .onFailure { toast("Convert hoy ni: ${it.message}") }
+                    .onFailure { toast("Conversion failed: ${it.message}") }
             }
         }
     }
@@ -143,7 +143,7 @@ class ToolsActivity : ComponentActivity() {
             MaterialTheme(colorScheme = camColors) {
                 CamSurface(intent.getStringExtra("tool") ?: "Convert") {
                     Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
-                        Row { Checkbox(useScan, { useScan = it }); Text("PDF tool e shesh scan nao", Modifier.padding(top = 12.dp)) }
+                        Row { Checkbox(useScan, { useScan = it }); Text("Use the latest scan", Modifier.padding(top = 12.dp)) }
                         if (busy) Busy()
                         tools.forEach { name ->
                             Button({

@@ -165,7 +165,7 @@ class OfficeActivity : ComponentActivity() {
     private fun excel(input: File, isPdf: Boolean, out: File) {
         ocr(this) { }
         val api = TessBaseAPI()
-        check(api.init(File(filesDir, "tess").absolutePath, "ben+eng")) { "OCR chalu hoy ni" }
+        check(api.init(File(filesDir, "tess").absolutePath, "ben+eng")) { "Could not start OCR" }
         val sheets = mutableListOf<List<List<String>>>()
         fun read(b: Bitmap) {
             api.setImage(b)
@@ -192,7 +192,7 @@ class OfficeActivity : ComponentActivity() {
                 read(BitmapFactory.decodeFile(input.path, BitmapFactory.Options().apply { inSampleSize = sample })!!)
             }
         } finally { api.recycle() }
-        check(sheets.any { it.isNotEmpty() }) { "Kono lekha paoa jay ni" }
+        check(sheets.any { it.isNotEmpty() }) { "No text found" }
         xlsx(sheets, out)
     }
 
@@ -209,7 +209,7 @@ class OfficeActivity : ComponentActivity() {
             }
             runOnUiThread {
                 busy = false
-                r.onSuccess { deliver(it); finish() }.onFailure { toast("Hoy ni: ${it.message}") }
+                r.onSuccess { deliver(it); finish() }.onFailure { toast("Failed: ${it.message}") }
             }
         }
     }
@@ -225,7 +225,7 @@ class OfficeActivity : ComponentActivity() {
             MaterialTheme(colorScheme = camColors) {
                 CamSurface(tool) {
                     Column(Modifier.padding(16.dp)) {
-                        if (!busy) Button({ choose() }) { Text("File bachun") }
+                        if (!busy) Button({ choose() }) { Text("Choose file") }
                     }
                     if (busy) Busy()
                 }

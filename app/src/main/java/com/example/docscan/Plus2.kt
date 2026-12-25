@@ -105,7 +105,7 @@ class Plus2Activity : ComponentActivity() {
             val t = tts
             val lang = if (text.any { it in '\u0980'..'\u09FF' }) Locale("bn", "BD") else Locale.US
             if (status != TextToSpeech.SUCCESS || t == null || t.setLanguage(lang) < 0)
-                toast("Ei bhashar voice phone e nei")
+                toast("No voice for this language on the phone")
             else text.chunked(3500).forEach { t.speak(it, TextToSpeech.QUEUE_ADD, null, "c") }
         }
     }
@@ -119,7 +119,7 @@ class Plus2Activity : ComponentActivity() {
         }
         val freed = cacheDir.walk().filter { it.isFile }.sumOf { it.length() } / 1048576
         cacheDir.listFiles()?.forEach { it.deleteRecursively() }
-        return "$moved ta duplicate Recycle bin e gelo\n$freed MB cache saaf holo"
+        return "$moved duplicates moved to Recycle bin\n$freed MB of cache cleared"
     }
 
     private fun run(u: Uri?) {
@@ -147,7 +147,7 @@ class Plus2Activity : ComponentActivity() {
             }
             runOnUiThread {
                 busy = false
-                if (!isDestroyed) r.mapCatching { it() }.onFailure { toast("Hoy ni: ${it.message}") }
+                if (!isDestroyed) r.mapCatching { it() }.onFailure { toast("Failed: ${it.message}") }
             }
         }
     }
@@ -163,7 +163,7 @@ class Plus2Activity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize()) {
                     Column(Modifier.safeDrawingPadding().padding(20.dp)) {
                         Text(tool, style = MaterialTheme.typography.headlineSmall)
-                        if (tool == "Cleaner") Button({ run(null) }, enabled = !busy) { Text("Clean koro") }
+                        if (tool == "Cleaner") Button({ run(null) }, enabled = !busy) { Text("Clean") }
                         if (tool == "Read aloud") TextButton({ tts?.stop() }) { Text("Stop") }
                         Text(note, maxLines = 25)
                         if (busy) Busy()

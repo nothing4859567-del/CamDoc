@@ -71,7 +71,7 @@ class VaultActivity : ComponentActivity() {
             runOnUiThread {
                 busy = false
                 r.mapCatching { it() }.onFailure {
-                    toast(if (it is AEADBadTagException) "Bhul password" else "Hoy ni: ${it.message}")
+                    toast(if (it is AEADBadTagException) "Wrong password" else "Failed: ${it.message}")
                 }
             }
         }
@@ -84,7 +84,7 @@ class VaultActivity : ComponentActivity() {
 
     private fun unlock() {
         val typed = password
-        if (typed.length < 6) return toast("Kompokkhe 6 okkhor din")
+        if (typed.length < 6) return toast("Use at least 6 characters")
         work {
             val saltFile = File(vault, "salt")
             val check = File(vault, "check")
@@ -144,7 +144,7 @@ class VaultActivity : ComponentActivity() {
 
     private fun backup() {
         val typed = password
-        if (typed.length < 6) return toast("Kompokkhe 6 okkhor din")
+        if (typed.length < 6) return toast("Use at least 6 characters")
         work {
             val salt = random(16)
             val k = keyOf(typed, salt)
@@ -170,7 +170,7 @@ class VaultActivity : ComponentActivity() {
             var count = 0
             var vaultOk = true
             ZipInputStream(contentResolver.openInputStream(uri)!!).use { z ->
-                check(z.nextEntry?.name == "salt") { "Eta secure backup file na" }
+                check(z.nextEntry?.name == "salt") { "This is not a secure backup file" }
                 val k = keyOf(typed, z.readBytes())
                 while (z.nextEntry != null) {
                     val (path, data) = unseal(k, z.readBytes())
@@ -186,8 +186,8 @@ class VaultActivity : ComponentActivity() {
                     }
                 }
             }
-            val note = if (vaultOk) "" else ". Locked folder alada password er, tai bad"
-            val next = { password = ""; toast("$count ta file fire eshche$note") }
+            val note = if (vaultOk) "" else ". Locked folder skipped: different password"
+            val next = { password = ""; toast("$count files restored$note") }
             next
         }
     }
@@ -214,13 +214,13 @@ class VaultActivity : ComponentActivity() {
                         if (tool == "Secure backup" || key == null) item {
                             OutlinedTextField(password, { password = it }, Modifier.fillMaxWidth(), singleLine = true,
                                 label = { Text("Password") }, visualTransformation = PasswordVisualTransformation())
-                            Text("Password bhule gele file fire pawar kono upay nei")
+                            Text("A forgotten password cannot be recovered")
                             if (tool == "Secure backup") Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Button({ backup() }, enabled = !busy) { Text("Backup") }
                                 OutlinedButton({
-                                    if (password.isEmpty()) toast("Age password din") else pick.launch(arrayOf("*/*"))
+                                    if (password.isEmpty()) toast("Enter the password first") else pick.launch(arrayOf("*/*"))
                                 }, enabled = !busy) { Text("Restore") }
-                            } else Button({ unlock() }, enabled = !busy) { Text("Kholo") }
+                            } else Button({ unlock() }, enabled = !busy) { Text("Open") }
                         } else {
                             item { Text("Locked", style = MaterialTheme.typography.titleMedium) }
                             items(locked, key = { it.first.name }) { (f, name) ->
@@ -228,13 +228,13 @@ class VaultActivity : ComponentActivity() {
                                     Column(Modifier.padding(12.dp)) {
                                         Text(name)
                                         Row {
-                                            TextButton({ view(f) }, enabled = !busy) { Text("Dekho") }
+                                            TextButton({ view(f) }, enabled = !busy) { Text("View") }
                                             TextButton({ release(f) }, enabled = !busy) { Text("Unlock") }
                                         }
                                     }
                                 }
                             }
-                            item { Text("Scan theke lock korun", style = MaterialTheme.typography.titleMedium) }
+                            item { Text("Lock a scan", style = MaterialTheme.typography.titleMedium) }
                             items(scans, key = { it.path }) { f ->
                                 Card(Modifier.fillMaxWidth()) {
                                     Column(Modifier.padding(12.dp)) {

@@ -35,9 +35,9 @@ class EditActivity : ComponentActivity() {
                 }
                 out.save(target)
             } }
-            Toast.makeText(this, "Notun copy save hoyeche", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "New copy saved", Toast.LENGTH_LONG).show()
             finish()
-        } catch (e: Exception) { Toast.makeText(this, "Save hoy ni", Toast.LENGTH_LONG).show() }
+        } catch (e: Exception) { Toast.makeText(this, "Could not save", Toast.LENGTH_LONG).show() }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

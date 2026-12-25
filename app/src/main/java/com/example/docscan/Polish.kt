@@ -50,7 +50,7 @@ fun Busy() {
     LaunchedEffect(Unit) { while (true) { delay(1000); seconds++ } }
     AlertDialog({}, {}, shape = RoundedCornerShape(28.dp),
         icon = { CircularProgressIndicator(Modifier.size(52.dp), strokeWidth = 5.dp) },
-        title = { Text("Kaj cholche") }, text = { LinearProgressIndicator(Modifier.fillMaxWidth()); Text("$seconds s", Modifier.padding(top = 12.dp)) })
+        title = { Text("Working") }, text = { LinearProgressIndicator(Modifier.fillMaxWidth()); Text("$seconds s", Modifier.padding(top = 12.dp)) })
 }
 
 @Composable
@@ -60,7 +60,7 @@ fun QuickActions() {
         fun list() = listOf(
             listOf("Import", "Image → PDF", Icons.Rounded.AddPhotoAlternate, ToolsActivity::class.java, Color(0xFF5EEAD4)),
             listOf("ID card", "ID both sides", Icons.Rounded.Badge, ModeActivity::class.java, Color(0xFF7DD3FC)),
-            listOf("Sign", "Signature boshao", Icons.Rounded.Draw, ExtraActivity::class.java, Color(0xFFFDBA74)),
+            listOf("Sign", "Add signature", Icons.Rounded.Draw, ExtraActivity::class.java, Color(0xFFFDBA74)),
             listOf("Compress", "Compress", Icons.Rounded.Compress, PdfToolsActivity::class.java, Color(0xFFC4B5FD)))
         list().forEach { a ->
             val color = a[4] as Color

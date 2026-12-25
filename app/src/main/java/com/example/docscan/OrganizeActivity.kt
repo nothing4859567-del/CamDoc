@@ -45,8 +45,8 @@ class OrganizeActivity : ComponentActivity() {
             }
             runOnUiThread {
                 busy = false
-                r.onSuccess { version++; toast("Merge hoyeche") }
-                    .onFailure { out.delete(); toast("Merge hoy ni: ${it.message}") }
+                r.onSuccess { version++; toast("Merged") }
+                    .onFailure { out.delete(); toast("Merge failed: ${it.message}") }
             }
         }
     }
@@ -81,16 +81,16 @@ class OrganizeActivity : ComponentActivity() {
                         item {
                             Card(Modifier.fillMaxWidth()) {
                                 Column(Modifier.padding(14.dp)) {
-                                    Text("Scan: ${files.size} ta, ${size(docs)}")
+                                    Text("Scan: ${files.size} files, ${size(docs)}")
                                     Text("Recycle bin: ${size(trashDir)}")
                                     Text("Cache: ${size(cacheDir)}")
-                                    TextButton({ confirm = true }) { Text("Recycle bin khali koro") }
+                                    TextButton({ confirm = true }) { Text("Empty Recycle bin") }
                                 }
                             }
                         }
                         item {
                             OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
-                                label = { Text("Naam, tag ba note khujun") })
+                                label = { Text("Search name, tag or note") })
                         }
                         item {
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -101,7 +101,7 @@ class OrganizeActivity : ComponentActivity() {
                         }
                         if (selected.size > 1) item {
                             Button({ merge(selected.toList()); selected = emptySet() },
-                                Modifier.fillMaxWidth(), enabled = !busy) { Text("${selected.size} ta Merge") }
+                                Modifier.fillMaxWidth(), enabled = !busy) { Text("${selected.size} files: Merge") }
                         }
                         items(shown, key = { it.path }) { f ->
                             Card(Modifier.fillMaxWidth()) {
@@ -125,10 +125,10 @@ class OrganizeActivity : ComponentActivity() {
                         var t by remember(f) { mutableStateOf(tags(f)) }
                         var n by remember(f) { mutableStateOf(note(f)) }
                         AlertDialog(onDismissRequest = { editing = null },
-                            title = { Text("Tag ar note") },
+                            title = { Text("Tags and note") },
                             text = { Column {
                                 OutlinedTextField(t, { t = it }, singleLine = true,
-                                    label = { Text("Tag (comma diye)") })
+                                    label = { Text("Tags (comma separated)") })
                                 OutlinedTextField(n, { n = it }, label = { Text("Note") })
                             } },
                             confirmButton = { TextButton({
@@ -139,12 +139,12 @@ class OrganizeActivity : ComponentActivity() {
                             }) { Text("Save") } })
                     }
                     if (confirm) AlertDialog(onDismissRequest = { confirm = false },
-                        title = { Text("Chirotore muchhe jabe. Sure?") },
+                        title = { Text("Delete permanently?") },
                         confirmButton = { TextButton({
                             trashDir.listFiles()?.forEach { it.delete() }
                             confirm = false
                             version++
-                        }) { Text("Muchho") } },
+                        }) { Text("Delete") } },
                         dismissButton = { TextButton({ confirm = false }) { Text("Cancel") } })
                     if (busy) Busy()
                 }
