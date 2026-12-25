@@ -10,8 +10,8 @@ android {
         applicationId = "com.example.docscan"
         minSdk = 24
         targetSdk = 35
-        versionCode = 47
-        versionName = "4.6"
+        versionCode = 48
+        versionName = "4.7"
     }
     buildFeatures { compose = true }
     signingConfigs { getByName("debug") { storeFile = file("debug.keystore") } }
