@@ -99,7 +99,7 @@ class MainActivity : ComponentActivity() {
     private fun open(f: File) {
         val list = (listOf(f.path) + recent.filter { it != f.path }).take(6)
         getSharedPreferences("recent", MODE_PRIVATE).edit().putString("r", list.joinToString("\n")).apply()
-        send(f, Intent.ACTION_VIEW)
+        startActivity(Intent(this, ViewerActivity::class.java).putExtra("path", f.path))
     }
 
     private fun printPdf(f: File) {
