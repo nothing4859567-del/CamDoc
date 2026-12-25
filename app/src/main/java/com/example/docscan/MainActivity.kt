@@ -34,7 +34,7 @@ import java.util.*
 import kotlin.concurrent.thread
 import kotlinx.coroutines.*
 
-private val brand = Brush.linearGradient(listOf(Color(0xFF14B8A6), Color(0xFF2563EB)))
+private val brand = Brush.linearGradient(listOf(Color(0xFF0F766E), Color(0xFF1D4ED8)))
 
 class MainActivity : ComponentActivity() {
     companion object { var unlocked = false }
@@ -233,6 +233,7 @@ class MainActivity : ComponentActivity() {
                             focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent))
                 }
             }
+            item { QuickActions() }
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(listOf("") + folders()) { n ->

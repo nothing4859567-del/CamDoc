@@ -1,6 +1,11 @@
 package com.example.docscan
 
 import android.content.Intent
+import androidx.compose.runtime.*
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -82,33 +87,66 @@ private fun sections(): List<Section> {
             Item("Restore", "Restore", Icons.Rounded.Restore, e))))
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun FlowTools() {
     val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("favtools", 0) }
+    var favs by remember { mutableStateOf(prefs.getStringSet("f", emptySet())!!.toSet()) }
+    var query by remember { mutableStateOf("") }
+    var category by remember { mutableStateOf("All") }
+    val all = remember { sections() }
+    val favorite = Section("Favorite", Color(0xFFFDE047), all.flatMap { it.items }.filter { it.tool in favs })
+    val shown = (if (category == "All") listOf(favorite) + all else all.filter { it.title == category })
+        .map { s -> Section(s.title, s.color, s.items.filter { it.label.contains(query, true) }) }
+        .filter { it.items.isNotEmpty() }
+
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { Text("All tools", style = MaterialTheme.typography.headlineSmall) }
-        items(sections()) { section ->
-            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
-                Text(section.title, Modifier.padding(16.dp, 14.dp, 16.dp, 6.dp),
-                    style = MaterialTheme.typography.titleSmall)
+        item {
+            Text("Tools", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text("Chepe dhorle favorite", style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        item {
+            TextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
+                leadingIcon = { Icon(Icons.Rounded.Search, null) }, placeholder = { Text("Tool khujun") },
+                shape = RoundedCornerShape(20.dp), colors = TextFieldDefaults.colors(
+                    focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent))
+        }
+        item {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(listOf("All") + all.map { it.title }) { name ->
+                    FilterChip(category == name, { category = name }, { Text(name) })
+                }
+            }
+        }
+        items(shown) { section ->
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp)) {
+                Text(section.title, Modifier.padding(18.dp, 16.dp, 18.dp, 6.dp), color = section.color,
+                    style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 section.items.chunked(4).forEach { row ->
                     Row(Modifier.padding(horizontal = 6.dp)) {
                         row.forEach { item ->
-                            Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).clickable {
-                                context.startActivity(Intent(context, item.screen).putExtra("tool", item.tool))
-                            }.padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Box(Modifier.size(50.dp).clip(RoundedCornerShape(16.dp))
-                                    .background(section.color.copy(alpha = 0.16f)), Alignment.Center) {
-                                    Icon(item.icon, null, Modifier.size(26.dp), tint = section.color)
+                            Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).combinedClickable(
+                                onClick = {
+                                    context.startActivity(Intent(context, item.screen).putExtra("tool", item.tool))
+                                },
+                                onLongClick = {
+                                    favs = if (item.tool in favs) favs - item.tool else favs + item.tool
+                                    prefs.edit().putStringSet("f", favs).apply()
+                                }).padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Box(Modifier.size(54.dp).clip(RoundedCornerShape(18.dp))
+                                    .background(section.color.copy(alpha = 0.14f)), Alignment.Center) {
+                                    Icon(item.icon, null, Modifier.size(27.dp), tint = section.color)
                                 }
-                                Text(item.label, Modifier.padding(top = 6.dp), textAlign = TextAlign.Center,
+                                Text(item.label, Modifier.padding(top = 7.dp), textAlign = TextAlign.Center,
                                     maxLines = 2, style = MaterialTheme.typography.labelSmall)
                             }
                         }
                         repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(10.dp))
             }
         }
     }
