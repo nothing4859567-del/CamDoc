@@ -101,6 +101,7 @@ class PdfToolsActivity : ComponentActivity() {
                         val page = PDPage(PDRectangle(595f, h))
                         new.addPage(page)
                         val img = JPEGFactory.createFromImage(new, small, 0.6f)
+                        if (small !== big) small.recycle()
                         PDPageContentStream(new, page).use { it.drawImage(img, 0f, 0f, 595f, h) }
                     }
                     new.save(out)

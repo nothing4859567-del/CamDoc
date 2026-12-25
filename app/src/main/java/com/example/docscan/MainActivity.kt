@@ -124,7 +124,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun thumb(f: File): ImageBitmap? = runCatching {
+    private fun thumb(f: File): ImageBitmap? = synchronized(MainActivity::class.java) { runCatching {
         ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
             PdfRenderer(fd).use { r -> r.openPage(0).use { p ->
                 val b = Bitmap.createBitmap(180, 240, Bitmap.Config.ARGB_8888)
@@ -133,10 +133,24 @@ class MainActivity : ComponentActivity() {
                 b.asImageBitmap()
             } }
         }
-    }.getOrNull()
+    }.getOrNull() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val log = applicationContext.getSharedPreferences("log", MODE_PRIVATE)
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            log.edit().putString("lastCrash", e.stackTraceToString().take(2000)).commit()
+            previous?.uncaughtException(t, e)
+        }
+        log.getString("lastCrash", null)?.let { error ->
+            log.edit().remove("lastCrash").apply()
+            android.app.AlertDialog.Builder(this).setTitle("App crash korechilo").setMessage(error)
+                .setPositiveButton("Copy") { _, _ ->
+                    getSystemService(ClipboardManager::class.java)
+                        .setPrimaryClip(ClipData.newPlainText("crash", error))
+                }.setNegativeButton("Close", null).show()
+        }
         setContent { MaterialTheme(colorScheme = camColors) {
             var unlockedNow by remember { mutableStateOf(unlocked || prefs().getString("pin", "") == "") }
             if (unlockedNow) App() else Column(Modifier.fillMaxSize().padding(32.dp),

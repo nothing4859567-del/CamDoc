@@ -3,7 +3,7 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>
-    <application android:icon="@drawable/ic_cam" android:requestLegacyExternalStorage="true" android:label="Cam Doc"
+    <application android:largeHeap="true" android:icon="@drawable/ic_cam" android:requestLegacyExternalStorage="true" android:label="Cam Doc"
         android:theme="@style/Cam">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
@@ -22,9 +22,9 @@
                 android:resource="@xml/paths" />
         </provider>
         <activity android:name=".PreviewActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
-        <activity android:name=".EditActivity" />
+        <activity android:name=".EditActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
         <activity android:name=".StudioActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
-        <activity android:name=".PlusActivity" />
+        <activity android:name=".PlusActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
         <activity android:name=".Plus2Activity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
     </application>
 </manifest>
