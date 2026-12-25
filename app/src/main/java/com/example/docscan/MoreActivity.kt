@@ -192,7 +192,7 @@ class MoreActivity : ComponentActivity() {
 
         LazyColumn(Modifier.safeDrawingPadding().padding(horizontal = 16.dp)) {
             item {
-                if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                if (busy) Busy()
                 (only?.let { listOf(it) } ?: emptyList()).forEach { name ->
                     Button({ tool = name; pick.launch(arrayOf("image/*")) },
                         Modifier.fillMaxWidth(), enabled = !busy) { Text(name) }

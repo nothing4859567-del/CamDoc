@@ -180,7 +180,7 @@ class ExtraActivity : ComponentActivity() {
             MaterialTheme(colorScheme = camColors) {
                 Surface(Modifier.fillMaxSize()) {
                     Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
-                        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                        if (busy) Busy()
                         if (only == null || only == "Signature boshao") {
                             Text("Niche sign korun")
                             Canvas(Modifier.fillMaxWidth().height(160.dp).background(Color.White).clipToBounds()

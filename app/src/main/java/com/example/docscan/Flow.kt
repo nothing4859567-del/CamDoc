@@ -68,6 +68,7 @@ private fun sections(): List<Section> {
             Item("Page number", "Page number", Icons.Rounded.Numbers, p),
             Item("Watermark", "Watermark", Icons.Rounded.WaterDrop, p),
             Item("Signature", "Signature boshao", Icons.Rounded.Draw, e))),
+        Section("Plus", Color(0xFF7CE38B), listOf(Item("Chakri photo", "Chakri photo", Icons.Rounded.Portrait, PlusActivity::class.java), Item("Signature size", "Chakri signature", Icons.Rounded.Gesture, PlusActivity::class.java), Item("Collage", "Collage", Icons.Rounded.Dashboard, PlusActivity::class.java), Item("PDF grayscale", "PDF grayscale", Icons.Rounded.Contrast, PlusActivity::class.java), Item("Auto backup", "Auto backup", Icons.Rounded.CloudSync, PlusActivity::class.java))),
         Section("Utility", Color(0xFFC3A6FF), listOf(
             Item("Expense CSV", "Expense CSV export", Icons.Rounded.TableChart, e),
             Item("Backup", "Backup", Icons.Rounded.Backup, e),

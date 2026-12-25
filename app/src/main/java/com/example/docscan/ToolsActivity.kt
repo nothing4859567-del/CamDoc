@@ -145,7 +145,7 @@ class ToolsActivity : ComponentActivity() {
                     Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
                         Text("Tools 2.0-test", style = MaterialTheme.typography.headlineSmall)
                         Row { Checkbox(useScan, { useScan = it }); Text("PDF tool e shesh scan nao", Modifier.padding(top = 12.dp)) }
-                        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                        if (busy) Busy()
                         tools.forEach { name ->
                             Button({
                                 tool = name

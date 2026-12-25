@@ -169,7 +169,7 @@ class PdfToolsActivity : ComponentActivity() {
                         Text("PDF Tools", style = MaterialTheme.typography.headlineSmall)
                         OutlinedTextField(value, { value = it }, Modifier.fillMaxWidth(), singleLine = true,
                             label = { Text("Page (3,1,5-7) / password / watermark") })
-                        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                        if (busy) Busy()
                         tools.forEach { name ->
                             Button({ tool = name; pick.launch(arrayOf("application/pdf")) },
                                 Modifier.fillMaxWidth(), enabled = !busy) { Text(name) }

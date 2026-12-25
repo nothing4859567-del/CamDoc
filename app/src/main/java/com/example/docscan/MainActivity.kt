@@ -50,13 +50,23 @@ class MainActivity : ComponentActivity() {
     private fun textFile(f: File) = File(File(filesDir, "text").apply { mkdirs() }, f.nameWithoutExtension + ".txt")
     private fun folders() = dir.listFiles()?.filter { it.isDirectory }?.map { it.name }?.sorted() ?: emptyList()
 
+    private fun finger(ok: () -> Unit) {
+        android.hardware.biometrics.BiometricPrompt.Builder(this).setTitle("Cam Doc")
+            .setNegativeButton("PIN", mainExecutor) { _, _ -> }.build()
+            .authenticate(CancellationSignal(), mainExecutor,
+                object : android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+                    override fun onAuthenticationSucceeded(
+                        result: android.hardware.biometrics.BiometricPrompt.AuthenticationResult?) { ok() }
+                })
+    }
+
     private fun refresh() {
         val pins = prefs().getStringSet("p", emptySet())!!
         docs = dir.walk().filter { it.isFile && it.extension == "pdf" }.toList()
             .sortedWith(compareByDescending<File> { it.name in pins }.thenByDescending { it.lastModified() })
         recent = getSharedPreferences("recent", MODE_PRIVATE).getString("r", "")!!.lines()
     }
-    override fun onResume() { super.onResume(); refresh() }
+    override fun onResume() { super.onResume(); refresh(); autoBackup(this) }
 
     private val scanned = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
         val uri = GmsDocumentScanningResult.fromActivityResultIntent(r.data)?.pdf?.uri
@@ -139,6 +149,7 @@ class MainActivity : ComponentActivity() {
                     if (pin == prefs().getString("pin", "")) { unlocked = true; unlockedNow = true }
                     else toast("Bhul PIN")
                 }) { Text("Unlock") }
+                if (Build.VERSION.SDK_INT >= 28) TextButton({ finger { unlocked = true; unlockedNow = true } }) { Text("Fingerprint") }
             }
         } }
     }
