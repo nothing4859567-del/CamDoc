@@ -72,6 +72,7 @@ private fun sections(): List<Section> {
         Section("More", Color(0xFFFF9ECF), listOf(Item("Photo sheet", "Photo sheet", Icons.Rounded.Face, Plus2Activity::class.java), Item("2 page in 1", "2 page in 1", Icons.Rounded.ViewAgenda, Plus2Activity::class.java), Item("Reverse pages", "Reverse pages", Icons.Rounded.SwapVert, Plus2Activity::class.java), Item("Read aloud", "Read aloud", Icons.Rounded.RecordVoiceOver, Plus2Activity::class.java), Item("Cleaner", "Cleaner", Icons.Rounded.CleaningServices, Plus2Activity::class.java))),
         Section("Secure", Color(0xFFFFD166), listOf(Item("Locked folder", "Locked folder", Icons.Rounded.Lock, VaultActivity::class.java), Item("Secure backup", "Secure backup", Icons.Rounded.Shield, VaultActivity::class.java))),
         Section("Edit", Color(0xFF6EE7F9), listOf(Item("Mark & hide", "Mark", Icons.Rounded.Draw, MarkActivity::class.java))),
+        Section("Organize", Color(0xFFB8F27C), listOf(Item("Tags & merge", "Organize", Icons.Rounded.Label, OrganizeActivity::class.java))),
         Section("Utility", Color(0xFFC3A6FF), listOf(
             Item("Expense CSV", "Expense CSV export", Icons.Rounded.TableChart, e),
             Item("Backup", "Backup", Icons.Rounded.Backup, e),
