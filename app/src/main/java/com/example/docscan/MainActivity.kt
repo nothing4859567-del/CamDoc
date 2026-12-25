@@ -60,6 +60,8 @@ class MainActivity : ComponentActivity() {
                 })
     }
 
+    private var quickScan = false
+
     private fun refresh() {
         val pins = prefs().getStringSet("p", emptySet())!!
         docs = dir.walk().filter { it.isFile && it.extension == "pdf" }.toList()
@@ -137,6 +139,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        quickScan = savedInstanceState == null && intent.action == "com.example.docscan.SCAN"
         val log = applicationContext.getSharedPreferences("log", MODE_PRIVATE)
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
@@ -172,6 +175,7 @@ class MainActivity : ComponentActivity() {
     private fun App() {
         var tab by remember { mutableStateOf(0) }
         Splash()
+        LaunchedEffect(Unit) { if (quickScan) { quickScan = false; scan() } }
         Welcome()
         Scaffold(bottomBar = {
             Surface(color = Color(0xE60B1F36), shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) {
