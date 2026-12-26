@@ -164,7 +164,7 @@ class MainActivity : ComponentActivity() {
             if (unlockedNow) App() else Column(Modifier.fillMaxSize().padding(32.dp),
                 Arrangement.Center, Alignment.CenterHorizontally) {
                 var pin by remember { mutableStateOf("") }
-                Icon(Icons.Rounded.Lock, null, Modifier.size(48.dp), tint = Color.White)
+                Icon(Icons.Rounded.Lock, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.primary)
                 OutlinedTextField(pin, { pin = it }, singleLine = true, label = { Text("PIN") },
                     visualTransformation = PasswordVisualTransformation())
                 Button({
@@ -267,7 +267,7 @@ class MainActivity : ComponentActivity() {
             }
             if (shown.isEmpty()) item {
                 Column(Modifier.fillMaxWidth().padding(48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Rounded.DocumentScanner, null, Modifier.size(64.dp), tint = Color(0x66FFFFFF))
+                    Icon(Icons.Rounded.DocumentScanner, null, Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text("Tap the Scan button to start")
                 }
             }

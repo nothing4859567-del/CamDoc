@@ -28,7 +28,7 @@ fun CamSurface(title: String?, content: @Composable () -> Unit) {
         Column {
             Row(Modifier.statusBarsPadding().padding(16.dp, 12.dp).fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0x1FFFFFFF))
+                Box(Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))
                     .clickable { activity.finish() }, Alignment.Center) {
                     Icon(Icons.Rounded.ArrowBack, "Back")
                 }
