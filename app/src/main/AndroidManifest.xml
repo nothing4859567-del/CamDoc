@@ -5,6 +5,7 @@
     <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.INTERNET" />
     <application android:name=".CamApp" android:largeHeap="true" android:icon="@drawable/ic_cam" android:requestLegacyExternalStorage="true" android:label="Cam Doc"
         android:theme="@style/Cam">
         <activity android:name=".MainActivity" android:exported="true">
@@ -70,5 +71,6 @@
         </receiver>
         <activity android:name=".StudyActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
         <activity android:name=".SettingsActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
+        <activity android:name=".WifiActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
     </application>
 </manifest>
