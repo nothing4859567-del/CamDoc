@@ -42,6 +42,7 @@ class MainActivity : ComponentActivity() {
     private var docs by mutableStateOf(listOf<File>())
     private var recent by mutableStateOf(listOf<String>())
     private var folder by mutableStateOf("")
+    private var deletingFolder by mutableStateOf(false)
     private var busy by mutableStateOf(false)
     private var result by mutableStateOf<String?>(null)
 
@@ -252,6 +253,7 @@ class MainActivity : ComponentActivity() {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(listOf("") + folders()) { n ->
                         FilterChip(folder == n, { folder = n }, { Text(n.ifEmpty { "All" }) }) }
+                    if (folder.isNotEmpty()) item { AssistChip({ deletingFolder = true }, { Text("Delete folder") }) }
                     item { AssistChip({ newFolder = "" }, { Text("New folder") },
                         leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, null, Modifier.size(18.dp)) }) }
                 }
@@ -304,6 +306,22 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        if (deletingFolder) AlertDialog(onDismissRequest = { deletingFolder = false },
+            title = { Text("Delete folder?") },
+            text = { Text("Files inside will move to All. They will not be deleted.") },
+            confirmButton = { TextButton({
+                val old = File(dir, folder)
+                old.listFiles()?.forEach {
+                    var target = File(dir, it.name)
+                    if (target.exists()) target = File(dir, "${it.nameWithoutExtension}_${stamp()}.pdf")
+                    it.renameTo(target)
+                }
+                old.delete()
+                folder = ""
+                deletingFolder = false
+                refresh()
+            }) { Text("Delete") } },
+            dismissButton = { TextButton({ deletingFolder = false }) { Text("Cancel") } })
         if (busy) AlertDialog({}, {}, title = { Text("Reading text...") }, text = { LinearProgressIndicator() })
         result?.let { text ->
             AlertDialog({ result = null }, { TextButton({
