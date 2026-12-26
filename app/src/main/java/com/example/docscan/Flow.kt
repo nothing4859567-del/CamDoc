@@ -84,6 +84,7 @@ private fun sections(): List<Section> {
         Section("Forms", Color(0xFF86EFAC), listOf(Item("Fill & sign", "Fill", Icons.Rounded.BorderColor, FillActivity::class.java))),
         Section("Smart", Color(0xFF67E8F9), listOf(Item("Smart search", "Smart search", Icons.Rounded.ManageSearch, SmartActivity::class.java))),
         Section("Reminder", Color(0xFFFCA5A5), listOf(Item("Expiry reminder", "Expiry reminder", Icons.Rounded.Notifications, RemindActivity::class.java))),
+        Section("Study", Color(0xFFFCD34D), listOf(Item("Study mode", "Study mode", Icons.Rounded.School, StudyActivity::class.java))),
         Section("Utility", Color(0xFFC3A6FF), listOf(
             Item("Expense CSV", "Expense CSV export", Icons.Rounded.TableChart, e),
             Item("Backup", "Backup", Icons.Rounded.Backup, e),
