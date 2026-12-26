@@ -221,7 +221,7 @@ class MainActivity : ComponentActivity() {
         var moving by remember { mutableStateOf<File?>(null) }
         var newFolder by remember { mutableStateOf<String?>(null) }
         var newPin by remember { mutableStateOf<String?>(null) }
-        var sort by remember { mutableStateOf(0) }
+        var sort by remember { mutableStateOf(getSharedPreferences("look", 0).getInt("sort", 0)) }
         val shown = remember(docs, folder, query, sort) {
             val found = docs.filter { (folder.isEmpty() || it.parentFile?.name == folder) &&
                 (it.name.contains(query, true) || (query.isNotEmpty() &&
@@ -233,6 +233,9 @@ class MainActivity : ComponentActivity() {
             }
         }
         val last = recent.mapNotNull { p -> docs.find { it.path == p } }
+
+        val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+        val columns = if (grid) maxOf(2, wide / 200) else maxOf(1, wide / 420)
 
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
@@ -287,7 +290,7 @@ class MainActivity : ComponentActivity() {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Documents (${shown.size})", Modifier.weight(1f),
                         style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    TextButton({ sort = (sort + 1) % 3 }) { Text(listOf("Newest", "Name", "Size")[sort]) }
+                    TextButton({ sort = (sort + 1) % 3; getSharedPreferences("look", 0).edit().putInt("sort", sort).apply() }) { Text(listOf("Newest", "Name", "Size")[sort]) }
                     IconButton({
                         grid = !grid
                         getSharedPreferences("look", 0).edit().putBoolean("grid", grid).apply()
@@ -301,14 +304,14 @@ class MainActivity : ComponentActivity() {
                     if (query.isEmpty()) Button({ scan() }) { Text("Scan document") }
                 }
             }
-            items(shown.chunked(if (grid) 2 else 1), key = { it[0].path }) { row ->
+            items(shown.chunked(columns), key = { it[0].path }) { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     row.forEach { f ->
                         fun toggle() { selected = if (f in selected) selected - f else selected + f }
                         DocCard(f, grid, f in selected, Modifier.weight(1f),
                             { if (selected.isEmpty()) open(f) else toggle() }, { toggle() }, { sheet = f })
                     }
-                    if (grid && row.size == 1) Spacer(Modifier.weight(1f))
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }

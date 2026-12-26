@@ -152,7 +152,7 @@ class SettingsActivity : ComponentActivity() {
                                 startActivity(Intent(this@SettingsActivity, screen).putExtra("tool", name))
                             }, Modifier.fillMaxWidth()) { Text(name) }
                         }
-                        Text("Cam Doc 6.0, created by MUSK")
+                        Text("Cam Doc 6.1, created by MUSK")
                     }
                 }
             }

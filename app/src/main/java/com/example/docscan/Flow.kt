@@ -119,6 +119,7 @@ fun FlowTools() {
     var favs by remember { mutableStateOf(prefs.getStringSet("f", emptySet())!!.toSet()) }
     var query by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("All") }
+    val perRow = maxOf(4, androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp / 100)
     val all = remember { grouped() }
     val favorite = Section("Favorite", Color(0xFFFDE047), all.flatMap { it.items }.filter { it.tool in favs })
     val shown = (if (category == "All") listOf(favorite) + all else all.filter { it.title == category })
@@ -148,7 +149,7 @@ fun FlowTools() {
             Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp)) {
                 Text(section.title, Modifier.padding(18.dp, 16.dp, 18.dp, 6.dp), color = ink(section.color),
                     style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                section.items.chunked(4).forEach { row ->
+                section.items.chunked(perRow).forEach { row ->
                     Row(Modifier.padding(horizontal = 6.dp)) {
                         row.forEach { item ->
                             Column(Modifier.weight(1f).press().clip(RoundedCornerShape(18.dp)).combinedClickable(
@@ -167,7 +168,7 @@ fun FlowTools() {
                                     maxLines = 2, style = MaterialTheme.typography.labelSmall)
                             }
                         }
-                        repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+                        repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
                 Spacer(Modifier.height(10.dp))
