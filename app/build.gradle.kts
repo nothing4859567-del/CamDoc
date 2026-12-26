@@ -8,7 +8,7 @@ android {
     compileSdk = 35
     defaultConfig {
         applicationId = "com.example.docscan"
-        minSdk = 24
+        minSdk = 33
         targetSdk = 35
         versionCode = 61
         versionName = "6.1"
