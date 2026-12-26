@@ -83,6 +83,7 @@ private fun sections(): List<Section> {
         Section("Office", Color(0xFFFF9F80), listOf(Item("PDF to PPT", "PDF to PPT", Icons.Rounded.Slideshow, OfficeActivity::class.java), Item("Table to Excel", "Table to Excel", Icons.Rounded.TableChart, OfficeActivity::class.java))),
         Section("Forms", Color(0xFF86EFAC), listOf(Item("Fill & sign", "Fill", Icons.Rounded.BorderColor, FillActivity::class.java))),
         Section("Smart", Color(0xFF67E8F9), listOf(Item("Smart search", "Smart search", Icons.Rounded.ManageSearch, SmartActivity::class.java))),
+        Section("Reminder", Color(0xFFFCA5A5), listOf(Item("Expiry reminder", "Expiry reminder", Icons.Rounded.Notifications, RemindActivity::class.java))),
         Section("Utility", Color(0xFFC3A6FF), listOf(
             Item("Expense CSV", "Expense CSV export", Icons.Rounded.TableChart, e),
             Item("Backup", "Backup", Icons.Rounded.Backup, e),
