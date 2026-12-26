@@ -186,8 +186,8 @@ class MainActivity : ComponentActivity() {
             Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) {
                 Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(10.dp),
                     Arrangement.SpaceEvenly, Alignment.CenterVertically) {
-                    Nav(Icons.Rounded.Home, "Files", tab == 0) { tab = 0 }
-                    Box(Modifier.size(68.dp).clip(CircleShape).background(brand).clickable { scan() }, Alignment.Center) {
+                    Nav(Icons.Rounded.Home, "Home", tab == 0) { tab = 0 }
+                    Box(Modifier.size(68.dp).press().clip(CircleShape).background(brand).clickable { scan() }, Alignment.Center) {
                         Icon(Icons.Rounded.CameraAlt, "Scan", Modifier.size(32.dp), tint = Color.White)
                     }
                     Nav(Icons.Rounded.GridView, "Tools", tab == 1) { tab = 1 }
@@ -221,29 +221,36 @@ class MainActivity : ComponentActivity() {
         var moving by remember { mutableStateOf<File?>(null) }
         var newFolder by remember { mutableStateOf<String?>(null) }
         var newPin by remember { mutableStateOf<String?>(null) }
-        val shown = docs.filter { (folder.isEmpty() || it.parentFile?.name == folder) &&
-            (it.name.contains(query, true) || textFile(it).let { t -> t.exists() && t.readText().contains(query, true) }) }
+        var sort by remember { mutableStateOf(0) }
+        val shown = remember(docs, folder, query, sort) {
+            val found = docs.filter { (folder.isEmpty() || it.parentFile?.name == folder) &&
+                (it.name.contains(query, true) || (query.isNotEmpty() &&
+                    textFile(it).let { t -> t.exists() && t.readText().contains(query, true) })) }
+            when (sort) {
+                1 -> found.sortedBy { it.name.lowercase() }
+                2 -> found.sortedByDescending { it.length() }
+                else -> found
+            }
+        }
         val last = recent.mapNotNull { p -> docs.find { it.path == p } }
 
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(brand).padding(20.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Cam Doc", color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                            Text("${docs.size} documents, ${"%.1f".format(docs.sumOf { it.length() } / 1048576.0)} MB", color = Color.White, style = MaterialTheme.typography.bodySmall)
-                        }
-                        IconButton({ startActivity(Intent(this@MainActivity, MoreActivity::class.java)) }) {
-                            Icon(Icons.Rounded.Inventory2, "Manage", tint = Color.White) }
-                        IconButton({ startActivity(Intent(this@MainActivity, SettingsActivity::class.java)) }) {
-                            Icon(Icons.Rounded.Settings, "Settings", tint = Color.White) }
-                        IconButton({ newPin = "" }) { Icon(Icons.Rounded.Lock, "PIN", tint = Color.White) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Cam Doc", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                        Text("${docs.size} documents, ${"%.1f".format(docs.sumOf { it.length() } / 1048576.0)} MB",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    TextField(query, { query = it }, Modifier.fillMaxWidth().padding(top = 12.dp), singleLine = true,
-                        leadingIcon = { Icon(Icons.Rounded.Search, null) }, placeholder = { Text("Search") },
-                        shape = CircleShape, colors = TextFieldDefaults.colors(
-                            focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent))
+                    IconButton({ startActivity(Intent(this@MainActivity, MoreActivity::class.java)) }) {
+                        Icon(Icons.Rounded.Inventory2, "Manage") }
+                    IconButton({ startActivity(Intent(this@MainActivity, SettingsActivity::class.java)) }) {
+                        Icon(Icons.Rounded.Settings, "Settings") }
                 }
+                TextField(query, { query = it }, Modifier.fillMaxWidth().padding(top = 12.dp), singleLine = true,
+                    leadingIcon = { Icon(Icons.Rounded.Search, null) }, placeholder = { Text("Search documents") },
+                    shape = CircleShape, colors = TextFieldDefaults.colors(
+                        focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent))
             }
             if (selected.isNotEmpty()) stickyHeader {
                 SelectBar(selected.toList()) { selected = emptySet(); refresh() }
@@ -259,16 +266,39 @@ class MainActivity : ComponentActivity() {
                 }
             }
             if (query.isEmpty() && last.isNotEmpty()) item {
-                Text("Recent", style = MaterialTheme.typography.titleMedium)
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(last) { f -> Card(Modifier.width(140.dp).clickable { open(f) }) {
-                        Text(f.nameWithoutExtension, Modifier.padding(14.dp), maxLines = 2) } }
+                Text("Recent", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                LazyRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(last, key = { it.path }) { f ->
+                        val image by produceState<ImageBitmap?>(null, f.path, f.lastModified()) {
+                            value = withContext(Dispatchers.IO) { thumb(f) } }
+                        Card(Modifier.width(112.dp).press().clickable { open(f) }) {
+                            Box(Modifier.fillMaxWidth().height(124.dp).padding(8.dp), Alignment.Center) {
+                                image?.let { Image(it, null, Modifier.fillMaxSize()) }
+                                    ?: Icon(Icons.Rounded.PictureAsPdf, null)
+                            }
+                            Text(f.nameWithoutExtension, Modifier.padding(10.dp, 0.dp, 10.dp, 10.dp), maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                }
+            }
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Documents (${shown.size})", Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    TextButton({ sort = (sort + 1) % 3 }) { Text(listOf("Newest", "Name", "Size")[sort]) }
+                    IconButton({
+                        grid = !grid
+                        getSharedPreferences("look", 0).edit().putBoolean("grid", grid).apply()
+                    }) { Icon(if (grid) Icons.Rounded.ViewList else Icons.Rounded.GridView, "Change view") }
                 }
             }
             if (shown.isEmpty()) item {
-                Column(Modifier.fillMaxWidth().padding(48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Rounded.DocumentScanner, null, Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("Tap the Scan button to start")
+                Column(Modifier.fillMaxWidth().padding(40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(Icons.Rounded.DocumentScanner, null, Modifier.size(64.dp), tint = MaterialTheme.colorScheme.primary)
+                    Text(if (query.isEmpty()) "No documents yet" else "No matching documents", Modifier.padding(12.dp))
+                    if (query.isEmpty()) Button({ scan() }) { Text("Scan document") }
                 }
             }
             items(shown.chunked(if (grid) 2 else 1), key = { it[0].path }) { row ->
@@ -284,7 +314,9 @@ class MainActivity : ComponentActivity() {
         }
 
         sheet?.let { f ->
-            ModalBottomSheet({ sheet = null }, containerColor = Color(0xFF102A45), contentColor = Color.White) {
+            ModalBottomSheet({ sheet = null }, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                Text(f.nameWithoutExtension, Modifier.padding(24.dp, 0.dp, 24.dp, 8.dp),
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
                 listOf("Fill" to Icons.Rounded.BorderColor, "Mark" to Icons.Rounded.Draw, "Edit" to Icons.Rounded.Edit, "OCR" to Icons.Rounded.TextSnippet,
                     "Share" to Icons.Rounded.Share, "Print" to Icons.Rounded.Print,
                     "Rename" to Icons.Rounded.DriveFileRenameOutline, "Move" to Icons.Rounded.DriveFileMove,

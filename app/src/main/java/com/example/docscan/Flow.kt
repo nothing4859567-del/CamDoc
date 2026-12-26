@@ -93,6 +93,24 @@ private fun sections(): List<Section> {
             Item("Restore", "Restore", Icons.Rounded.Restore, e))))
 }
 
+private fun grouped(): List<Section> {
+    val old = sections()
+    val items = old.flatMap { it.items }
+    fun titled(vararg t: String) = old.filter { it.title in t }.flatMap { it.items }.map { it.label }
+    val image = titled("Image") + listOf("Chakri photo", "Signature size", "Collage", "Photo sheet")
+    val pdf = titled("PDF tools", "PDF plus", "Forms", "Edit") +
+        listOf("PDF grayscale", "2 page in 1", "Reverse pages")
+    val groups = listOf(
+        Triple("Scan", Color(0xFF4FE3D0), titled("Scan", "Scan modes")),
+        Triple("Convert", Color(0xFFFFC66D), titled("Convert", "Office")),
+        Triple("PDF", Color(0xFFFF8F8F), pdf),
+        Triple("Image", Color(0xFF7FB4FF), image),
+        Triple("Text & study", Color(0xFFFFB86B), titled("OCR pro", "Smart", "Study") + "Read aloud"))
+    val used = groups.flatMap { it.third }.toSet()
+    return groups.map { g -> Section(g.first, g.second, items.filter { it.label in g.third }) } +
+        Section("Files & security", Color(0xFFC3A6FF), items.filter { it.label !in used })
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun FlowTools() {
@@ -101,7 +119,7 @@ fun FlowTools() {
     var favs by remember { mutableStateOf(prefs.getStringSet("f", emptySet())!!.toSet()) }
     var query by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("All") }
-    val all = remember { sections() }
+    val all = remember { grouped() }
     val favorite = Section("Favorite", Color(0xFFFDE047), all.flatMap { it.items }.filter { it.tool in favs })
     val shown = (if (category == "All") listOf(favorite) + all else all.filter { it.title == category })
         .map { s -> Section(s.title, s.color, s.items.filter { it.label.contains(query, true) }) }
@@ -115,7 +133,7 @@ fun FlowTools() {
         }
         item {
             TextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
-                leadingIcon = { Icon(Icons.Rounded.Search, null) }, placeholder = { Text("Tool khujun") },
+                leadingIcon = { Icon(Icons.Rounded.Search, null) }, placeholder = { Text("Search tools") },
                 shape = RoundedCornerShape(20.dp), colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent))
         }
@@ -133,7 +151,7 @@ fun FlowTools() {
                 section.items.chunked(4).forEach { row ->
                     Row(Modifier.padding(horizontal = 6.dp)) {
                         row.forEach { item ->
-                            Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).combinedClickable(
+                            Column(Modifier.weight(1f).press().clip(RoundedCornerShape(18.dp)).combinedClickable(
                                 onClick = {
                                     context.startActivity(Intent(context, item.screen).putExtra("tool", item.tool))
                                 },
