@@ -14,11 +14,11 @@ jobs:
           gradle-version: 8.9
       - run: |
           mkdir -p app/src/main/assets/tessdata
-          for l in ben eng; do curl -fL -o app/src/main/assets/tessdata/$l.traineddata https://github.com/tesseract-ocr/tessdata_fast/raw/main/$l.traineddata; done
+          for l in ben eng; do curl -fL --retry 5 --retry-delay 10 -o app/src/main/assets/tessdata/$l.traineddata https://github.com/tesseract-ocr/tessdata_fast/raw/main/$l.traineddata; done
       - run: |
           mkdir -p app/src/main/assets/tessbest
-          curl -fL -o app/src/main/assets/tessbest/ben.traineddata https://github.com/tesseract-ocr/tessdata_best/raw/main/ben.traineddata
-          curl -fL -o app/src/main/assets/tessbest/pdf.ttf https://github.com/tesseract-ocr/tesseract/raw/main/tessdata/pdf.ttf
+          curl -fL --retry 5 --retry-delay 10 -o app/src/main/assets/tessbest/ben.traineddata https://github.com/tesseract-ocr/tessdata_best/raw/main/ben.traineddata
+          curl -fL --retry 5 --retry-delay 10 -o app/src/main/assets/tessbest/pdf.ttf https://github.com/tesseract-ocr/tesseract/raw/main/tessdata/pdf.ttf
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
