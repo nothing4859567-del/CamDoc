@@ -62,7 +62,11 @@ class MainActivity : ComponentActivity() {
 
     private var quickScan = false
 
+    private var grid by mutableStateOf(false)
+    private var selected by mutableStateOf(setOf<File>())
+
     private fun refresh() {
+        grid = getSharedPreferences("look", 0).getBoolean("grid", false)
         val pins = prefs().getStringSet("p", emptySet())!!
         docs = dir.walk().filter { it.isFile && it.extension == "pdf" }.toList()
             .sortedWith(compareByDescending<File> { it.name in pins }.thenByDescending { it.lastModified() })
@@ -178,7 +182,7 @@ class MainActivity : ComponentActivity() {
         LaunchedEffect(Unit) { if (quickScan) { quickScan = false; scan() } }
         Welcome()
         Scaffold(bottomBar = {
-            Surface(color = Color(0xE60B1F36), shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) {
+            Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) {
                 Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(10.dp),
                     Arrangement.SpaceEvenly, Alignment.CenterVertically) {
                     Nav(Icons.Rounded.Home, "Files", tab == 0) { tab = 0 }
@@ -199,7 +203,7 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun Nav(icon: ImageVector, label: String, on: Boolean, click: () -> Unit) {
-        val color = if (on) MaterialTheme.colorScheme.primary else Color(0x99FFFFFF)
+        val color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
         Column(Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = click).padding(24.dp, 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(icon, null, tint = color)
@@ -207,7 +211,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    @OptIn(ExperimentalMaterial3Api::class)
+    @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
     @Composable
     private fun Files() {
         var query by remember { mutableStateOf("") }
@@ -225,18 +229,23 @@ class MainActivity : ComponentActivity() {
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(brand).padding(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("Cam Doc", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                            Text("${docs.size} documents", style = MaterialTheme.typography.bodySmall)
+                            Text("Cam Doc", color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                            Text("${docs.size} documents, ${"%.1f".format(docs.sumOf { it.length() } / 1048576.0)} MB", color = Color.White, style = MaterialTheme.typography.bodySmall)
                         }
                         IconButton({ startActivity(Intent(this@MainActivity, MoreActivity::class.java)) }) {
-                            Icon(Icons.Rounded.Inventory2, "Manage") }
-                        IconButton({ newPin = "" }) { Icon(Icons.Rounded.Lock, "PIN") }
+                            Icon(Icons.Rounded.Inventory2, "Manage", tint = Color.White) }
+                        IconButton({ startActivity(Intent(this@MainActivity, SettingsActivity::class.java)) }) {
+                            Icon(Icons.Rounded.Settings, "Settings", tint = Color.White) }
+                        IconButton({ newPin = "" }) { Icon(Icons.Rounded.Lock, "PIN", tint = Color.White) }
                     }
                     TextField(query, { query = it }, Modifier.fillMaxWidth().padding(top = 12.dp), singleLine = true,
                         leadingIcon = { Icon(Icons.Rounded.Search, null) }, placeholder = { Text("Search") },
                         shape = CircleShape, colors = TextFieldDefaults.colors(
                             focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent))
                 }
+            }
+            if (selected.isNotEmpty()) stickyHeader {
+                SelectBar(selected.toList()) { selected = emptySet(); refresh() }
             }
             item { QuickActions() }
             item {
@@ -260,22 +269,14 @@ class MainActivity : ComponentActivity() {
                     Text("Tap the Scan button to start")
                 }
             }
-            items(shown, key = { it.path }) { f ->
-                val image by produceState<ImageBitmap?>(null, f.path, f.lastModified()) {
-                    value = withContext(Dispatchers.IO) { thumb(f) } }
-                Card(Modifier.animateItem().fillMaxWidth().clickable { open(f) }, shape = RoundedCornerShape(22.dp)) {
-                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(56.dp, 74.dp).clip(RoundedCornerShape(10.dp)), Alignment.Center) {
-                            image?.let { Image(it, null, Modifier.fillMaxSize()) }
-                                ?: Icon(Icons.Rounded.PictureAsPdf, null)
-                        }
-                        Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                            Text(f.nameWithoutExtension, maxLines = 2, fontWeight = FontWeight.Medium)
-                            Text(SimpleDateFormat("dd MMM, hh:mm a", Locale.US).format(Date(f.lastModified())) +
-                                "  •  ${f.length() / 1024} KB", style = MaterialTheme.typography.bodySmall)
-                        }
-                        IconButton({ sheet = f }) { Icon(Icons.Rounded.MoreVert, "Menu") }
+            items(shown.chunked(if (grid) 2 else 1), key = { it[0].path }) { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    row.forEach { f ->
+                        fun toggle() { selected = if (f in selected) selected - f else selected + f }
+                        DocCard(f, grid, f in selected, Modifier.weight(1f),
+                            { if (selected.isEmpty()) open(f) else toggle() }, { toggle() }, { sheet = f })
                     }
+                    if (grid && row.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
         }

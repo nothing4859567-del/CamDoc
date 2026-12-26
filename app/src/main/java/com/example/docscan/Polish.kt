@@ -68,7 +68,7 @@ fun QuickActions() {
                 .clickable {
                     context.startActivity(Intent(context, a[3] as Class<*>).putExtra("tool", a[1] as String))
                 }.padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(a[2] as androidx.compose.ui.graphics.vector.ImageVector, null, Modifier.size(28.dp), tint = color)
+                Icon(a[2] as androidx.compose.ui.graphics.vector.ImageVector, null, Modifier.size(28.dp), tint = ink(color))
                 Text(a[0] as String, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.labelMedium)
             }
         }

@@ -126,7 +126,7 @@ fun FlowTools() {
         }
         items(shown) { section ->
             Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp)) {
-                Text(section.title, Modifier.padding(18.dp, 16.dp, 18.dp, 6.dp), color = section.color,
+                Text(section.title, Modifier.padding(18.dp, 16.dp, 18.dp, 6.dp), color = ink(section.color),
                     style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 section.items.chunked(4).forEach { row ->
                     Row(Modifier.padding(horizontal = 6.dp)) {
@@ -141,7 +141,7 @@ fun FlowTools() {
                                 }).padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Box(Modifier.size(54.dp).clip(RoundedCornerShape(18.dp))
                                     .background(section.color.copy(alpha = 0.14f)), Alignment.Center) {
-                                    Icon(item.icon, null, Modifier.size(27.dp), tint = section.color)
+                                    Icon(item.icon, null, Modifier.size(27.dp), tint = ink(section.color))
                                 }
                                 Text(item.label, Modifier.padding(top = 7.dp), textAlign = TextAlign.Center,
                                     maxLines = 2, style = MaterialTheme.typography.labelSmall)

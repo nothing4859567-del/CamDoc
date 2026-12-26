@@ -28,7 +28,7 @@ fun Splash() {
     var show by remember { mutableStateOf(!splashDone) }
     LaunchedEffect(Unit) { delay(1400); splashDone = true; show = false }
     AnimatedVisibility(show, Modifier.zIndex(1f), enter = EnterTransition.None, exit = fadeOut(tween(400))) {
-        Surface(Modifier.fillMaxSize(), color = androidx.compose.ui.graphics.Color(0xFF0B2540)) {
+        Surface(Modifier.fillMaxSize(), color = androidx.compose.ui.graphics.Color(if (Look.light) 0xFFF4F7FB else 0xFF0B2540)) {
             Box(Modifier.safeDrawingPadding()) {
                 Text("Cam Doc", Modifier.align(Alignment.Center).pop(), fontSize = 40.sp,
                     color = MaterialTheme.colorScheme.primary)
