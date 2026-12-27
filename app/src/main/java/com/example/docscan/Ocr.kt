@@ -28,6 +28,7 @@ fun ocr(context: Context, pdf: File): String {
                     val bmp = Bitmap.createBitmap(1800, 1800 * p.height / p.width, Bitmap.Config.ARGB_8888)
                     bmp.eraseColor(Color.WHITE)
                     p.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
+                    Progress.set(n, r.pageCount)
                     api.setImage(bmp)
                     text.appendLine(api.utF8Text)
                     bmp.recycle()

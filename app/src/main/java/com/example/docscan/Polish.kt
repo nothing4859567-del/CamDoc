@@ -44,13 +44,29 @@ fun CamSurface(title: String?, content: @Composable () -> Unit) {
     }
 }
 
+object Progress {
+    var done by mutableStateOf(0)
+    var total by mutableStateOf(0)
+    fun set(d: Int, t: Int) { done = d; total = t }
+}
+
 @Composable
 fun Busy() {
     var seconds by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(1000); seconds++ } }
+    DisposableEffect(Unit) { onDispose { Progress.set(0, 0) } }
+    val total = Progress.total
+    val part = if (total > 0) Progress.done.toFloat() / total else 0f
     AlertDialog({}, {}, shape = RoundedCornerShape(28.dp),
-        icon = { CircularProgressIndicator(Modifier.size(52.dp), strokeWidth = 5.dp) },
-        title = { Text("Working") }, text = { LinearProgressIndicator(Modifier.fillMaxWidth()); Text("$seconds s", Modifier.padding(top = 12.dp)) })
+        title = { Text(if (total > 0) "${(part * 100).toInt()}%" else "Working") },
+        text = {
+            Column {
+                if (total > 0) LinearProgressIndicator({ part }, Modifier.fillMaxWidth())
+                else LinearProgressIndicator(Modifier.fillMaxWidth())
+                Text((if (total > 0) "${Progress.done} of $total pages, " else "") + "$seconds s",
+                    Modifier.padding(top = 12.dp))
+            }
+        })
 }
 
 @Composable

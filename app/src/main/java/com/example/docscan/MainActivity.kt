@@ -363,7 +363,7 @@ class MainActivity : ComponentActivity() {
                 refresh()
             }) { Text("Delete") } },
             dismissButton = { TextButton({ deletingFolder = false }) { Text("Cancel") } })
-        if (busy) AlertDialog({}, {}, title = { Text("Reading text...") }, text = { LinearProgressIndicator() })
+        if (busy) Busy()
         result?.let { text ->
             AlertDialog({ result = null }, { TextButton({
                 getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("OCR", text))

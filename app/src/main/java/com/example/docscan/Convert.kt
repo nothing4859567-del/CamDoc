@@ -16,7 +16,9 @@ fun pages(pdf: File, block: (Int, Bitmap) -> Unit) {
                 val b = Bitmap.createBitmap(1800, 1800 * p.height / p.width, Bitmap.Config.ARGB_8888)
                 b.eraseColor(Color.WHITE)
                 p.render(b, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
+                Progress.set(n, r.pageCount)
                 block(n, b)
+                Progress.set(n + 1, r.pageCount)
                 b.recycle()
             }
         }
