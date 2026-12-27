@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -12,10 +13,10 @@ import androidx.compose.ui.unit.sp
 private val base = Typography()
 
 private val camType = base.copy(
-    headlineMedium = base.headlineMedium.copy(fontSize = 26.sp, lineHeight = 32.sp,
-        fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp),
-    headlineSmall = base.headlineSmall.copy(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold),
-    titleLarge = base.titleLarge.copy(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold),
+    headlineMedium = base.headlineMedium.copy(fontFamily = FontFamily.Serif, fontSize = 30.sp,
+        lineHeight = 36.sp, fontWeight = FontWeight.Bold),
+    headlineSmall = base.headlineSmall.copy(fontFamily = FontFamily.Serif, fontSize = 23.sp, lineHeight = 30.sp),
+    titleLarge = base.titleLarge.copy(fontFamily = FontFamily.Serif, fontSize = 21.sp, fontWeight = FontWeight.Bold),
     titleMedium = base.titleMedium.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
     titleSmall = base.titleSmall.copy(fontWeight = FontWeight.SemiBold),
     bodyLarge = base.bodyLarge.copy(fontSize = 15.sp, lineHeight = 22.sp),
@@ -23,11 +24,11 @@ private val camType = base.copy(
     labelLarge = base.labelLarge.copy(fontWeight = FontWeight.SemiBold))
 
 private val camShapes = Shapes(
-    extraSmall = RoundedCornerShape(12.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(20.dp),
-    extraLarge = RoundedCornerShape(28.dp))
+    extraSmall = RoundedCornerShape(6.dp),
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(10.dp),
+    large = RoundedCornerShape(14.dp),
+    extraLarge = RoundedCornerShape(20.dp))
 
 @Composable
 fun CamTheme(content: @Composable () -> Unit) =

@@ -138,7 +138,7 @@ fun FlowTools() {
         item {
             TextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
                 leadingIcon = { Icon(Icons.Rounded.Search, null) }, placeholder = { Text("Search tools") },
-                shape = RoundedCornerShape(20.dp), colors = TextFieldDefaults.colors(
+                shape = RoundedCornerShape(14.dp), colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent))
         }
         item {
@@ -149,8 +149,8 @@ fun FlowTools() {
             }
         }
         items(shown) { section ->
-            CamCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
-                Text(section.title, Modifier.padding(18.dp, 16.dp, 18.dp, 6.dp), color = ink(section.color),
+            CamCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
+                Text(section.title, Modifier.padding(18.dp, 16.dp, 18.dp, 6.dp), color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 section.items.chunked(perRow).forEach { row ->
                     Row(Modifier.padding(horizontal = 6.dp)) {
@@ -164,8 +164,8 @@ fun FlowTools() {
                                     prefs.edit().putStringSet("f", favs).apply()
                                 }).padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Box(Modifier.size(54.dp).clip(RoundedCornerShape(18.dp))
-                                    .background(section.color.copy(alpha = 0.14f)), Alignment.Center) {
-                                    Icon(item.icon, null, Modifier.size(27.dp), tint = ink(section.color))
+                                    .background(MaterialTheme.colorScheme.primaryContainer), Alignment.Center) {
+                                    Icon(item.icon, null, Modifier.size(27.dp), tint = MaterialTheme.colorScheme.primary)
                                 }
                                 Text(item.label, Modifier.padding(top = 7.dp), textAlign = TextAlign.Center,
                                     maxLines = 2, style = MaterialTheme.typography.labelSmall)

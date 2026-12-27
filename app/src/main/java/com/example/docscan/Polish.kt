@@ -36,7 +36,7 @@ fun CamSurface(title: String?, content: @Composable () -> Unit) {
                     Text(title ?: "Cam Doc", style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold)
                     Box(Modifier.padding(top = 4.dp).size(36.dp, 3.dp).clip(CircleShape)
-                        .background(Brush.horizontalGradient(listOf(Color(0xFF5EEAD4), Color(0xFF38BDF8)))))
+                        .background(androidx.compose.ui.graphics.SolidColor(camColors.primary)))
                 }
             }
             Box(Modifier.weight(1f).fillMaxWidth()) { content() }
@@ -74,17 +74,17 @@ fun QuickActions() {
     val context = LocalContext.current
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
         fun list() = listOf(
-            listOf("Import", "Image → PDF", Icons.Rounded.AddPhotoAlternate, ToolsActivity::class.java, Color(0xFF5EEAD4)),
+            listOf("Import", "Image → PDF", Icons.Rounded.AddPhotoAlternate, ToolsActivity::class.java, Color(0xFF8FCBA8)),
             listOf("ID card", "ID both sides", Icons.Rounded.Badge, ModeActivity::class.java, Color(0xFF7DD3FC)),
             listOf("Sign", "Add signature", Icons.Rounded.Draw, ExtraActivity::class.java, Color(0xFFFDBA74)),
             listOf("Compress", "Compress", Icons.Rounded.Compress, PdfToolsActivity::class.java, Color(0xFFC4B5FD)))
         list().forEach { a ->
             val color = a[4] as Color
-            Column(Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(color.copy(alpha = 0.13f))
+            Column(Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .clickable {
                     context.startActivity(Intent(context, a[3] as Class<*>).putExtra("tool", a[1] as String))
                 }.padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(a[2] as androidx.compose.ui.graphics.vector.ImageVector, null, Modifier.size(28.dp), tint = ink(color))
+                Icon(a[2] as androidx.compose.ui.graphics.vector.ImageVector, null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.primary)
                 Text(a[0] as String, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.labelMedium)
             }
         }

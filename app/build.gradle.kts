@@ -10,8 +10,8 @@ android {
         applicationId = "com.example.docscan"
         minSdk = 33
         targetSdk = 35
-        versionCode = 74
-        versionName = "7.3"
+        versionCode = 75
+        versionName = "7.4"
     }
     buildFeatures { compose = true }
     packaging { jniLibs { pickFirsts += "**/libc++_shared.so" } }

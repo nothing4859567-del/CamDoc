@@ -27,10 +27,10 @@ fun Welcome() {
         Triple(Icons.Rounded.DocumentScanner, "Scan", "Turn paper into clean PDFs"),
         Triple(Icons.Rounded.GridView, "Tools", "Convert, PDF and OCR in one place"),
         Triple(Icons.Rounded.Lock, "Secure", "Protect important files with a password"))[page]
-    Surface(Modifier.fillMaxSize().zIndex(0.5f), color = Color(0xFF0A1426), contentColor = Color.White) {
+    Surface(Modifier.fillMaxSize().zIndex(0.5f), color = Color(0xFF121312), contentColor = Color.White) {
         Column(Modifier.safeDrawingPadding().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.weight(1f))
-            Icon(icon, null, Modifier.size(96.dp), tint = Color(0xFF5EEAD4))
+            Icon(icon, null, Modifier.size(96.dp), tint = Color(0xFF8FCBA8))
             Text(title, Modifier.padding(top = 24.dp), style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold)
             Text(text, Modifier.padding(top = 12.dp), textAlign = TextAlign.Center)

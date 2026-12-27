@@ -117,7 +117,7 @@ class SettingsActivity : ComponentActivity() {
         setContent {
             CamTheme {
                 CamSurface("Settings") {
-                    var mode by remember { mutableStateOf(look.getInt("mode", 2)) }
+                    var mode by remember { mutableStateOf(look.getInt("mode", 0)) }
                     var grid by remember { mutableStateOf(look.getBoolean("grid", false)) }
                     var pin by remember { mutableStateOf("") }
                     var locked by remember { mutableStateOf(pins.getString("pin", "") != "") }

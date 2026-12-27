@@ -15,7 +15,7 @@ object Look {
     var light by mutableStateOf(false)
     fun load(c: Context) {
         val night = c.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-        light = when (c.getSharedPreferences("look", 0).getInt("mode", 2)) {
+        light = when (c.getSharedPreferences("look", 0).getInt("mode", 0)) {
             0 -> night != Configuration.UI_MODE_NIGHT_YES
             1 -> true
             else -> false
@@ -24,7 +24,8 @@ object Look {
     @Suppress("DEPRECATION")
     fun paint(a: Activity) {
         load(a)
-        val color = if (light) 0xFFF4F7FB.toInt() else 0xFF071B26.toInt()
+        val color = if (light) 0xFFF6F4EF.toInt() else 0xFF121312.toInt()
+        a.window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(color))
         a.window.statusBarColor = color
         a.window.navigationBarColor = color
         WindowCompat.getInsetsController(a.window, a.window.decorView).apply {
@@ -36,19 +37,56 @@ object Look {
 
 fun ink(c: Color) = if (Look.light) lerp(c, Color.Black, 0.5f) else c
 
-private val glass = Color(0x14FFFFFF)
 private val dark = darkColorScheme(
-    primary = Color(0xFF5EEAD4), onPrimary = Color(0xFF042F2E),
-    secondaryContainer = Color(0x4D38BDF8), background = Color.Transparent, surface = Color.Transparent,
-    onBackground = Color(0xFFF1F5F9), onSurface = Color(0xFFF1F5F9), onSurfaceVariant = Color(0xFF94A3B8),
-    surfaceVariant = Color(0xFF13203A), surfaceContainerHighest = Color(0xFF13203A), surfaceContainerLow = Color(0xFF13203A),
-    surfaceContainer = Color(0xFF182848), surfaceContainerHigh = Color(0xFF1C2E4F), outline = Color(0x33FFFFFF))
+    primary = Color(0xFF8FCBA8),
+    onPrimary = Color(0xFF0C2418),
+    primaryContainer = Color(0xFF22372C),
+    onPrimaryContainer = Color(0xFFECEBE6),
+    secondary = Color(0xFF8FCBA8),
+    onSecondary = Color(0xFF0C2418),
+    secondaryContainer = Color(0xFF22372C),
+    onSecondaryContainer = Color(0xFFECEBE6),
+    tertiary = Color(0xFF8FCBA8),
+    onTertiary = Color(0xFF0C2418),
+    background = Color(0xFF121312),
+    onBackground = Color(0xFFECEBE6),
+    surface = Color(0xFF121312),
+    onSurface = Color(0xFFECEBE6),
+    surfaceVariant = Color(0xFF1C1E1C),
+    onSurfaceVariant = Color(0xFFA5A8A1),
+    surfaceTint = Color(0xFF121312),
+    surfaceContainerLowest = Color(0xFF1C1E1C),
+    surfaceContainerLow = Color(0xFF1C1E1C),
+    surfaceContainer = Color(0xFF1C1E1C),
+    surfaceContainerHigh = Color(0xFF252825),
+    surfaceContainerHighest = Color(0xFF252825),
+    outline = Color(0xFF3A3E3A),
+    outlineVariant = Color(0xFF3A3E3A))
 private val bright = lightColorScheme(
-    primary = Color(0xFF0F766E), onPrimary = Color.White, secondaryContainer = Color(0xFFCCFBF1),
-    background = Color(0xFFF4F7FB), surface = Color(0xFFF4F7FB),
-    onBackground = Color(0xFF0F172A), onSurface = Color(0xFF0F172A), onSurfaceVariant = Color(0xFF475569),
-    surfaceVariant = Color.White, surfaceContainerHighest = Color.White, surfaceContainerLow = Color.White,
-    surfaceContainer = Color.White, surfaceContainerHigh = Color.White)
+    primary = Color(0xFF1F5C42),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFDDEADF),
+    onPrimaryContainer = Color(0xFF1B1C19),
+    secondary = Color(0xFF1F5C42),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFDDEADF),
+    onSecondaryContainer = Color(0xFF1B1C19),
+    tertiary = Color(0xFF1F5C42),
+    onTertiary = Color(0xFFFFFFFF),
+    background = Color(0xFFF6F4EF),
+    onBackground = Color(0xFF1B1C19),
+    surface = Color(0xFFF6F4EF),
+    onSurface = Color(0xFF1B1C19),
+    surfaceVariant = Color(0xFFFFFFFF),
+    onSurfaceVariant = Color(0xFF5F625A),
+    surfaceTint = Color(0xFFF6F4EF),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFFFFFFF),
+    surfaceContainer = Color(0xFFFFFFFF),
+    surfaceContainerHigh = Color(0xFFEEEBE3),
+    surfaceContainerHighest = Color(0xFFEEEBE3),
+    outline = Color(0xFFD8D4C9),
+    outlineVariant = Color(0xFFD8D4C9))
 
 val camColors: ColorScheme get() = if (Look.light) bright else dark
 

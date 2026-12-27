@@ -292,8 +292,8 @@ class SmartCamActivity : ComponentActivity() {
                             }
                         }) {
                             val q = points.map { Offset(it.x * size.width, it.y * size.height) }
-                            for (i in 0..3) drawLine(Ui(0xFF5EEAD4), q[i], q[(i + 1) % 4], 6f)
-                            q.forEach { drawCircle(Ui(0xFF5EEAD4), 26f, it); drawCircle(Ui.White, 12f, it) }
+                            for (i in 0..3) drawLine(Ui(0xFF8FCBA8), q[i], q[(i + 1) % 4], 6f)
+                            q.forEach { drawCircle(Ui(0xFF8FCBA8), 26f, it); drawCircle(Ui.White, 12f, it) }
                         }
                     }
                 }
@@ -408,7 +408,7 @@ class SmartCamActivity : ComponentActivity() {
                     val w = minOf(size.width, size.height * ratio)
                     val h = w / ratio
                     val p = q.map { Offset((size.width - w) / 2 + it.x * w, (size.height - h) / 2 + it.y * h) }
-                    for (i in 0..3) drawLine(Ui(0xFF5EEAD4), p[i], p[(i + 1) % 4], 8f)
+                    for (i in 0..3) drawLine(Ui(0xFF8FCBA8), p[i], p[(i + 1) % 4], 8f)
                     p.forEach { drawCircle(Ui.White, 14f, it) }
                 }
                 if (count > 0) Text("$count", color = Ui.White, fontSize = 120.sp)

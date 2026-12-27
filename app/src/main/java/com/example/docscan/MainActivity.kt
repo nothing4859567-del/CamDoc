@@ -35,7 +35,7 @@ import java.util.*
 import kotlin.concurrent.thread
 import kotlinx.coroutines.*
 
-private val brand = Brush.linearGradient(listOf(Color(0xFF0F766E), Color(0xFF1D4ED8)))
+private val brand: Color get() = camColors.primary
 
 class MainActivity : ComponentActivity() {
     companion object { var unlocked = false }
@@ -194,7 +194,7 @@ class MainActivity : ComponentActivity() {
                     Arrangement.SpaceEvenly, Alignment.CenterVertically) {
                     Nav(Icons.Rounded.Home, "Home", tab == 0) { tab = 0 }
                     Box(Modifier.size(68.dp).press().shadow(12.dp, CircleShape).clip(CircleShape).background(brand).clickable { scan() }, Alignment.Center) {
-                        Icon(Icons.Rounded.CameraAlt, "Scan", Modifier.size(32.dp), tint = Color.White)
+                        Icon(Icons.Rounded.CameraAlt, "Scan", Modifier.size(32.dp), tint = camColors.onPrimary)
                     }
                     Nav(Icons.Rounded.GridView, "Tools", tab == 1) { tab = 1 }
                 }
