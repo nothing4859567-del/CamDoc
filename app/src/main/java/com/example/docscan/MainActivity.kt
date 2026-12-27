@@ -308,8 +308,13 @@ class MainActivity : ComponentActivity() {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     row.forEach { f ->
                         fun toggle() { selected = if (f in selected) selected - f else selected + f }
-                        DocCard(f, grid, f in selected, Modifier.weight(1f),
+                        key(f.path) {
+ Swipe(!grid && selected.isEmpty(), Modifier.weight(1f), { send(f, Intent.ACTION_SEND) },
+ { trash(this@MainActivity, f); refresh(); toast("Moved to Recycle bin") }) {
+ DocCard(f, grid, f in selected, Modifier.fillMaxWidth(),
                             { if (selected.isEmpty()) open(f) else toggle() }, { toggle() }, { sheet = f })
+ }
+ }
                     }
                     repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
