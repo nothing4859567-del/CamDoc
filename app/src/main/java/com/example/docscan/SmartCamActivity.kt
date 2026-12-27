@@ -47,29 +47,60 @@ private fun findQuad(b: Bitmap): List<PointF>? {
     try {
         val src = keep(Mat())
         Utils.bitmapToMat(b, src)
-        val s = keep(Mat())
-        Imgproc.resize(src, s, CvSize(500.0, src.rows() * 500.0 / src.cols()))
-        Imgproc.cvtColor(s, s, Imgproc.COLOR_RGBA2GRAY)
-        Imgproc.GaussianBlur(s, s, CvSize(5.0, 5.0), 0.0)
-        Imgproc.Canny(s, s, 40.0, 130.0)
-        Imgproc.dilate(s, s, keep(Mat.ones(3, 3, 0)))
-        val found = ArrayList<MatOfPoint>()
-        Imgproc.findContours(s, found, keep(Mat()), Imgproc.RETR_LIST, Imgproc.CHAIN_APPROX_SIMPLE)
-        found.forEach { keep(it) }
-        val min = s.cols() * s.rows() * 0.15
-        for (c in found.sortedByDescending { Imgproc.contourArea(it) }) {
-            if (Imgproc.contourArea(c) < min) break
-            val curve = keep(MatOfPoint2f(*c.toArray()))
-            val out = keep(MatOfPoint2f())
-            Imgproc.approxPolyDP(curve, out, 0.02 * Imgproc.arcLength(curve, true), true)
-            val p = out.toArray()
-            if (p.size == 4 && Imgproc.isContourConvex(keep(MatOfPoint(*p)))) {
-                val order = listOf(p.minBy { it.x + it.y }, p.minBy { it.y - it.x },
-                    p.maxBy { it.x + it.y }, p.maxBy { it.y - it.x })
-                return order.map { PointF((it.x / s.cols()).toFloat(), (it.y / s.rows()).toFloat()) }
+        val small = keep(Mat())
+        Imgproc.resize(src, small, CvSize(600.0, src.rows() * 600.0 / src.cols()))
+        val gray = keep(Mat())
+        Imgproc.cvtColor(small, gray, Imgproc.COLOR_RGBA2GRAY)
+        Imgproc.GaussianBlur(gray, gray, CvSize(5.0, 5.0), 0.0)
+        val kernel = keep(Mat.ones(9, 9, 0))
+
+        val edges = keep(Mat())
+        Imgproc.Canny(gray, edges, 25.0, 80.0)
+        Imgproc.dilate(edges, edges, keep(Mat.ones(3, 3, 0)))
+        val bright = keep(Mat())
+        Imgproc.threshold(gray, bright, 0.0, 255.0, Imgproc.THRESH_BINARY or Imgproc.THRESH_OTSU)
+        Imgproc.morphologyEx(bright, bright, Imgproc.MORPH_CLOSE, kernel)
+        val rgb = keep(Mat())
+        Imgproc.cvtColor(small, rgb, Imgproc.COLOR_RGBA2RGB)
+        Imgproc.cvtColor(rgb, rgb, Imgproc.COLOR_RGB2HSV)
+        val plain = keep(Mat())
+        Core.extractChannel(rgb, plain, 1)
+        Imgproc.threshold(plain, plain, 0.0, 255.0, Imgproc.THRESH_BINARY_INV or Imgproc.THRESH_OTSU)
+        Imgproc.morphologyEx(plain, plain, Imgproc.MORPH_CLOSE, kernel)
+
+        val frame = (small.cols() * small.rows()).toDouble()
+        var best: Array<Pt>? = null
+        var bestArea = frame * 0.12
+        for (mask in listOf(edges, bright, plain)) {
+            val found = ArrayList<MatOfPoint>()
+            Imgproc.findContours(mask, found, keep(Mat()), Imgproc.RETR_LIST, Imgproc.CHAIN_APPROX_SIMPLE)
+            found.forEach { keep(it) }
+            for (c in found) {
+                if (Imgproc.contourArea(c) < frame * 0.05 && mask !== edges) continue
+                val index = keep(org.opencv.core.MatOfInt())
+                Imgproc.convexHull(c, index)
+                val points = c.toArray()
+                val hull = keep(MatOfPoint2f(*index.toArray().map { points[it] }.toTypedArray()))
+                val area = Imgproc.contourArea(hull)
+                if (area <= bestArea || area > frame * 0.97) continue
+                if (mask !== edges && Imgproc.contourArea(c) < area * 0.8) continue
+                val length = Imgproc.arcLength(hull, true)
+                for (e in listOf(0.02, 0.035, 0.05)) {
+                    val out = keep(MatOfPoint2f())
+                    Imgproc.approxPolyDP(hull, out, e * length, true)
+                    val q = out.toArray()
+                    if (q.size == 4 && Imgproc.contourArea(out) > area * 0.85) {
+                        best = q; bestArea = area
+                        break
+                    }
+                }
             }
         }
-        return null
+        val q = best ?: return null
+        val order = listOf(q.minBy { it.x + it.y }, q.minBy { it.y - it.x },
+            q.maxBy { it.x + it.y }, q.maxBy { it.y - it.x })
+        if (order.distinct().size < 4) return null
+        return order.map { PointF((it.x / small.cols()).toFloat(), (it.y / small.rows()).toFloat()) }
     } finally { mats.forEach { it.release() } }
 }
 
@@ -134,8 +165,13 @@ class SmartCamActivity : ComponentActivity() {
     private var shot: List<PointF>? = null
     private val worker = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
-    private val capture = ImageCapture.Builder()
-        .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY).build()
+    private val shooter = Executors.newSingleThreadExecutor()
+    private fun size(w: Int, h: Int) = androidx.camera.core.resolutionselector.ResolutionSelector.Builder()
+        .setResolutionStrategy(androidx.camera.core.resolutionselector.ResolutionStrategy(android.util.Size(w, h),
+            androidx.camera.core.resolutionselector.ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER))
+        .build()
+    private val capture = ImageCapture.Builder().setResolutionSelector(size(3264, 2448))
+        .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).build()
 
     private val tick: Runnable = object : Runnable {
         override fun run() {
@@ -162,8 +198,8 @@ class SmartCamActivity : ComponentActivity() {
         val move = last?.let { far(it, q) } ?: 1f
         last = q
         if (!armed) { if (shot?.let { far(it, q) > 0.12f } != false) armed = true; return }
-        if (move > 0.05f) cancelCount() else if (move < 0.02f) steady++
-        if (auto && !busy && !saving && count == 0 && steady >= 8 && !(id && pages.size >= 2)) {
+        if (move > 0.08f) cancelCount() else if (move < 0.035f) steady++
+        if (auto && !busy && !saving && count == 0 && steady >= 6 && !(id && pages.size >= 2)) {
             count = 3
             main.postDelayed(tick, 800)
         }
@@ -175,7 +211,7 @@ class SmartCamActivity : ComponentActivity() {
         busy = true
         armed = false
         shot = quad
-        capture.takePicture(worker, object : ImageCapture.OnImageCapturedCallback() {
+        capture.takePicture(shooter, object : ImageCapture.OnImageCapturedCallback() {
             override fun onCaptureSuccess(image: ImageProxy) {
                 val r = runCatching {
                     val full = upright(image)
@@ -193,11 +229,11 @@ class SmartCamActivity : ComponentActivity() {
                         pages = pages + f
                         if (!cropped) toast("Edges not found, full photo kept")
                         if (id && pages.size == 2) saving = true else if (id) toast("Now turn the card over")
-                    }.onFailure { toast("Capture failed") }
+                    }.onFailure { toast("Capture failed: ${it.message}") }
                 }
             }
             override fun onError(e: ImageCaptureException) {
-                runOnUiThread { busy = false; toast("Capture failed") }
+                runOnUiThread { busy = false; toast("Capture failed: ${e.message}") }
             }
         })
     }
@@ -270,7 +306,7 @@ class SmartCamActivity : ComponentActivity() {
         future.addListener({
             val provider = future.get()
             val preview = Preview.Builder().build().also { it.setSurfaceProvider(view.surfaceProvider) }
-            val analysis = ImageAnalysis.Builder().build()
+            val analysis = ImageAnalysis.Builder().setResolutionSelector(size(1280, 960)).build()
             analysis.setAnalyzer(worker) { p ->
                 val r = runCatching { val b = upright(p); findQuad(b) to b.width.toFloat() / b.height }
                 p.close()
@@ -317,7 +353,7 @@ class SmartCamActivity : ComponentActivity() {
             Row(Modifier.fillMaxWidth().padding(16.dp), Arrangement.SpaceEvenly, Alignment.CenterVertically) {
                 TextButton({ pages.last().delete(); pages = pages.dropLast(1); armed = true },
                     enabled = pages.isNotEmpty() && !busy) { Text("Retake") }
-                Button({ take() }, enabled = !busy) { Text("Capture") }
+                Button({ take() }, Modifier.height(64.dp).width(150.dp), enabled = !busy) { Text("Capture") }
                 TextButton({ cancelCount(); saving = true }, enabled = pages.isNotEmpty() && !busy) { Text("Done") }
             }
             var leaving by remember { mutableStateOf(false) }
@@ -337,6 +373,7 @@ class SmartCamActivity : ComponentActivity() {
     override fun onDestroy() {
         main.removeCallbacks(tick)
         worker.shutdown()
+        shooter.shutdown()
         super.onDestroy()
     }
 }
