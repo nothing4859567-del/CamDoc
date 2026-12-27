@@ -158,7 +158,7 @@ class ModeActivity : ComponentActivity() {
         tool = intent.getStringExtra("tool") ?: "Book"
         if (tool != "Auto name" && savedInstanceState == null) scan()
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface(tool) {
                     if (tool == "Auto name") {
                         val files = remember(version) {

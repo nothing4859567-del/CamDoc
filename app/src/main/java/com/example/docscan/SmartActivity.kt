@@ -74,7 +74,7 @@ class SmartActivity : ComponentActivity() {
             .toList().sortedByDescending { it.lastModified() }
         index(files)
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface("Smart search") {
                     var query by remember { mutableStateOf("") }
                     var kind by remember { mutableStateOf("All") }

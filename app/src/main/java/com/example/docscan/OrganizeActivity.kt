@@ -55,7 +55,7 @@ class OrganizeActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         PDFBoxResourceLoader.init(applicationContext)
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface("Organize") {
                     var query by remember { mutableStateOf("") }
                     var tag by remember { mutableStateOf("") }

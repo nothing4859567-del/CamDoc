@@ -124,7 +124,7 @@ class OcrProActivity : ComponentActivity() {
         tool = intent.getStringExtra("tool") ?: "OCR edit"
         if (savedInstanceState == null) pick.launch(arrayOf("application/pdf"))
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface(tool) {
                     Column(Modifier.padding(16.dp).navigationBarsPadding().imePadding()) {
                         Text(status)

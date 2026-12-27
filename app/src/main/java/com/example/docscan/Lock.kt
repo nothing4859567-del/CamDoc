@@ -53,7 +53,7 @@ class LockActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val saved = getSharedPreferences("pins", MODE_PRIVATE).getString("pin", "")
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 BackHandler { moveTaskToBack(true) }
                 Surface(Modifier.fillMaxSize()) {
                     Column(Modifier.safeDrawingPadding().padding(32.dp), Arrangement.Center,

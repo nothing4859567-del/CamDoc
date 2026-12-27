@@ -88,7 +88,7 @@ class BatchActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface("Batch rename & tag") {
                     var prefix by remember { mutableStateOf("") }
                     var selected by remember { mutableStateOf(setOf<File>()) }

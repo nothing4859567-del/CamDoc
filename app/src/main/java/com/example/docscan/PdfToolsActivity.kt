@@ -165,7 +165,7 @@ class PdfToolsActivity : ComponentActivity() {
         val tools = intent.getStringExtra("tool")?.let { listOf(it) } ?: listOf("Merge", "Reorder / Extract", "Delete pages", "Split", "Rotate",
             "Compress", "Lock", "Unlock", "Page number", "Watermark")
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface(intent.getStringExtra("tool") ?: "PDF tools") {
                     Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
                         OutlinedTextField(value, { value = it }, Modifier.fillMaxWidth(), singleLine = true,

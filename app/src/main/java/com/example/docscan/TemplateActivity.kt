@@ -63,7 +63,7 @@ class TemplateActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val prefs = getSharedPreferences("templates", MODE_PRIVATE)
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface("Templates") {
                     var kind by remember { mutableStateOf("Invoice") }
                     Column(Modifier.padding(16.dp).navigationBarsPadding().imePadding()

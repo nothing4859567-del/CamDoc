@@ -149,7 +149,7 @@ fun FlowTools() {
             }
         }
         items(shown) { section ->
-            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp)) {
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
                 Text(section.title, Modifier.padding(18.dp, 16.dp, 18.dp, 6.dp), color = ink(section.color),
                     style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 section.items.chunked(perRow).forEach { row ->

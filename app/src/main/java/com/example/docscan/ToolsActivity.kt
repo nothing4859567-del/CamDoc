@@ -140,7 +140,7 @@ class ToolsActivity : ComponentActivity() {
             "Image → Word", "Blur repair", "PDF → JPG", "PDF → Text", "PDF → Word", "Word/PPT → PDF")
         val office = "application/vnd.openxmlformats-officedocument."
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface(intent.getStringExtra("tool") ?: "Convert") {
                     Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
                         Row { Checkbox(useScan, { useScan = it }); Text("Use the latest scan", Modifier.padding(top = 12.dp)) }

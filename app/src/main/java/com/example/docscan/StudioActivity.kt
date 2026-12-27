@@ -118,7 +118,7 @@ class StudioActivity : ComponentActivity() {
         if (tool != "Create QR" && savedInstanceState == null)
             pick.launch(arrayOf(if (tool == "Photo Editor") "image/*" else "application/pdf"))
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface(intent.getStringExtra("tool") ?: "Studio") {
                     Column(Modifier.safeDrawingPadding().padding(16.dp)) {
                         if (tool == "Create QR") {

@@ -177,7 +177,7 @@ class ExtraActivity : ComponentActivity() {
         val csv = File(filesDir, "expense.csv")
         val only = intent.getStringExtra("tool")
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface(intent.getStringExtra("tool") ?: "Utility") {
                     Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
                         if (busy) Busy()

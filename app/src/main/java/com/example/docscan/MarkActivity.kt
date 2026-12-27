@@ -147,7 +147,7 @@ class MarkActivity : ComponentActivity() {
         else if (savedInstanceState == null) pick.launch(arrayOf("application/pdf"))
 
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface("Mark & hide") {
                     var mode by remember { mutableStateOf("Highlight") }
                     var label by remember { mutableStateOf("APPROVED") }

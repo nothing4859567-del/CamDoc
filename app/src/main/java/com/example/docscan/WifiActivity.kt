@@ -104,7 +104,7 @@ class WifiActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface("Wi-Fi share") {
                     Column(Modifier.padding(24.dp), Arrangement.spacedBy(14.dp)) {
                         Text("Open this address in the computer browser")

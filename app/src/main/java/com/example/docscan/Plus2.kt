@@ -159,7 +159,7 @@ class Plus2Activity : ComponentActivity() {
         if (tool != "Cleaner" && savedInstanceState == null)
             pick.launch(arrayOf(if (tool == "Photo sheet") "image/*" else "application/pdf"))
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface(tool) {
                     Column(Modifier.safeDrawingPadding().padding(20.dp)) {
                         if (tool == "Cleaner") Button({ run(null) }, enabled = !busy) { Text("Clean") }

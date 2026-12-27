@@ -88,7 +88,7 @@ class ShareActivity : ComponentActivity() {
         val pdf = uris.isNotEmpty() && uris.all { contentResolver.getType(it) == "application/pdf" }
         val images = uris.isNotEmpty() && uris.all { contentResolver.getType(it)?.startsWith("image/") == true }
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface("Add to Cam Doc") {
                     Column(Modifier.padding(20.dp).fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
                         if (!pdf && !images) Text("Share only photos or only PDF files")

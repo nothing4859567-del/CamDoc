@@ -91,7 +91,7 @@ class StudyActivity : ComponentActivity() {
         cards = (0 until json.length()).map { json.getJSONArray(it).let { c -> c.getString(0) to c.getString(1) } }
 
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface("Study mode") {
                     var tab by remember { mutableStateOf(0) }
                     var index by remember { mutableStateOf(0) }

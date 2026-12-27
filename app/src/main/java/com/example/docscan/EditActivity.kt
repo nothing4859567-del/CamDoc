@@ -57,7 +57,7 @@ class EditActivity : ComponentActivity() {
             }
         }
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface(intent.getStringExtra("tool") ?: "Edit") {
                     Column(Modifier.safeDrawingPadding().padding(16.dp)) {
                         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {

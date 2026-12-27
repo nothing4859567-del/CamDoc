@@ -209,7 +209,7 @@ class VaultActivity : ComponentActivity() {
         val tool = intent.getStringExtra("tool") ?: "Locked folder"
         if (tool == "Locked folder") window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface(tool) {
                     LazyColumn(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (tool == "Secure backup" || key == null) item {

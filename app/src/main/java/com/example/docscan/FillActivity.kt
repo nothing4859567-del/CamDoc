@@ -179,7 +179,7 @@ class FillActivity : ComponentActivity() {
         else if (savedInstanceState == null) pick.launch(arrayOf("application/pdf"))
 
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface("Fill & sign") {
                     var mode by remember { mutableStateOf("Text") }
                     var value by remember { mutableStateOf("") }

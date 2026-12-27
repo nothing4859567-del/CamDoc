@@ -162,7 +162,7 @@ class MoreActivity : ComponentActivity() {
         if (savedInstanceState == null) intent.getParcelableArrayListExtra<Uri>("uris")?.let { tool = intent.getStringExtra("tool")!!; run(it) }
         val prefs = getSharedPreferences("pins", MODE_PRIVATE)
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface(intent.getStringExtra("tool") ?: "Files") { Screen(prefs.getStringSet("p", emptySet())!!.toSet()) {
                     prefs.edit().putStringSet("p", it).apply()
                 } }

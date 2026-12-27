@@ -222,7 +222,7 @@ class OfficeActivity : ComponentActivity() {
         tool = intent.getStringExtra("tool") ?: "PDF to PPT"
         if (savedInstanceState == null) choose()
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface(tool) {
                     Column(Modifier.padding(16.dp)) {
                         if (!busy) Button({ choose() }) { Text("Choose file") }

@@ -170,7 +170,7 @@ class PlusActivity : ComponentActivity() {
             pick.launch(arrayOf(if (tool == "PDF grayscale") "application/pdf" else "image/*"))
         val prefs = getSharedPreferences("auto", 0)
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface(tool) {
                     Column(Modifier.safeDrawingPadding().padding(20.dp)) {
                         if (tool == "Auto backup") {

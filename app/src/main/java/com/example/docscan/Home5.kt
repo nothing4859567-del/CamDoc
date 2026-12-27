@@ -115,7 +115,7 @@ class SettingsActivity : ComponentActivity() {
         val look = getSharedPreferences("look", 0)
         val pins = getSharedPreferences("pins", 0)
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface("Settings") {
                     var mode by remember { mutableStateOf(look.getInt("mode", 2)) }
                     var grid by remember { mutableStateOf(look.getBoolean("grid", false)) }

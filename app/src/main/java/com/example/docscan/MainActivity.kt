@@ -160,7 +160,7 @@ class MainActivity : ComponentActivity() {
                         .setPrimaryClip(ClipData.newPlainText("crash", error))
                 }.setNegativeButton("Close", null).show()
         }
-        setContent { MaterialTheme(colorScheme = camColors) {
+        setContent { CamTheme {
             var unlockedNow by remember { mutableStateOf(true) }
             if (unlockedNow) App() else Column(Modifier.fillMaxSize().padding(32.dp),
                 Arrangement.Center, Alignment.CenterHorizontally) {

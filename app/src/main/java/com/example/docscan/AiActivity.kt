@@ -122,7 +122,7 @@ class AiActivity : ComponentActivity() {
             google = j.optString("g"); other = j.optString("o"); model = j.optString("m")
         }
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface("AI summary") {
                     var setup by remember { mutableStateOf(google.isEmpty() && other.isEmpty()) }
                     Column(Modifier.padding(16.dp).navigationBarsPadding().imePadding()

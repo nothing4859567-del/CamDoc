@@ -94,7 +94,7 @@ class RemindActivity : ComponentActivity() {
         load()
         if (Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface("Expiry reminder") {
                     var title by remember { mutableStateOf("") }
                     var expiry by remember { mutableStateOf(0L) }

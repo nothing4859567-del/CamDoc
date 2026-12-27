@@ -238,7 +238,7 @@ class PdfPlusActivity : ComponentActivity() {
         val options = tool in listOf("HTML to PDF", "Crop PDF", "Translate PDF")
         if (!options && savedInstanceState == null) choose()
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface(tool) {
                     var link by remember { mutableStateOf("https://") }
                     Column(Modifier.padding(20.dp), Arrangement.spacedBy(12.dp)) {

@@ -62,7 +62,7 @@ class ViewerActivity : ComponentActivity() {
         val id = "${file.name}_${file.length()}"
 
         setContent {
-            MaterialTheme(colorScheme = camColors) {
+            CamTheme {
                 CamSurface(file.nameWithoutExtension.take(24)) {
                     if (ratios.isEmpty()) Column(Modifier.padding(20.dp)) {
                         Text("Cannot show this PDF. It may be locked.")
