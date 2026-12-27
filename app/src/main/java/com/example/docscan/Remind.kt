@@ -120,7 +120,7 @@ class RemindActivity : ComponentActivity() {
                                 enabled = title.isNotBlank() && expiry != 0L) { Text("Add reminder") }
                         }
                         items(list, key = { it.first }) { (id, time, name) ->
-                            Card(Modifier.fillMaxWidth()) {
+                            CamCard(Modifier.fillMaxWidth()) {
                                 Column(Modifier.padding(14.dp)) {
                                     Text(name)
                                     Text(dateText(time) + if (time < System.currentTimeMillis()) "  •  Expired" else "",

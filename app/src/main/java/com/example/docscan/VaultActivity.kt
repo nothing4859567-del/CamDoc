@@ -225,7 +225,7 @@ class VaultActivity : ComponentActivity() {
                         } else {
                             item { Text("Locked", style = MaterialTheme.typography.titleMedium) }
                             items(locked, key = { it.first.name }) { (f, name) ->
-                                Card(Modifier.fillMaxWidth()) {
+                                CamCard(Modifier.fillMaxWidth()) {
                                     Column(Modifier.padding(12.dp)) {
                                         Text(name)
                                         Row {
@@ -237,7 +237,7 @@ class VaultActivity : ComponentActivity() {
                             }
                             item { Text("Lock a scan", style = MaterialTheme.typography.titleMedium) }
                             items(scans, key = { it.path }) { f ->
-                                Card(Modifier.fillMaxWidth()) {
+                                CamCard(Modifier.fillMaxWidth()) {
                                     Column(Modifier.padding(12.dp)) {
                                         Text(f.nameWithoutExtension)
                                         TextButton({ lock(f) }, enabled = !busy) { Text("Lock") }

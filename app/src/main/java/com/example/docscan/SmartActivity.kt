@@ -108,7 +108,7 @@ class SmartActivity : ComponentActivity() {
                         }
                         item { Text(status.ifEmpty { "${shown.size} documents" }) }
                         items(shown, key = { it.path }) { f ->
-                            Card(Modifier.fillMaxWidth().clickable {
+                            CamCard(Modifier.fillMaxWidth().clickable {
                                 startActivity(Intent(this@SmartActivity, ViewerActivity::class.java)
                                     .putExtra("path", f.path))
                             }) {

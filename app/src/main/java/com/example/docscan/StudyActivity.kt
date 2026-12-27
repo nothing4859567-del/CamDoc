@@ -112,7 +112,7 @@ class StudyActivity : ComponentActivity() {
                         } else {
                             val i = index.coerceIn(0, maxOf(0, cards.lastIndex))
                             val card = cards.getOrNull(i)
-                            Card(Modifier.weight(1f).fillMaxWidth().clickable { back = !back }) {
+                            CamCard(Modifier.weight(1f).fillMaxWidth().clickable { back = !back }) {
                                 Box(Modifier.fillMaxSize().padding(24.dp), Alignment.Center) {
                                     Text(card?.let { if (back) it.second else it.first } ?: "No cards yet",
                                         textAlign = TextAlign.Center,

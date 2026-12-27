@@ -42,31 +42,35 @@ import org.opencv.core.Size as CvSize
 import androidx.compose.ui.graphics.Color as Ui
 
 private fun findQuad(b: Bitmap): List<PointF>? {
-    val src = Mat()
-    Utils.bitmapToMat(b, src)
-    val scale = 500.0 / src.cols()
-    val s = Mat()
-    Imgproc.resize(src, s, CvSize(500.0, src.rows() * scale))
-    Imgproc.cvtColor(s, s, Imgproc.COLOR_RGBA2GRAY)
-    Imgproc.GaussianBlur(s, s, CvSize(5.0, 5.0), 0.0)
-    Imgproc.Canny(s, s, 40.0, 130.0)
-    Imgproc.dilate(s, s, Mat.ones(3, 3, 0))
-    val found = ArrayList<MatOfPoint>()
-    Imgproc.findContours(s, found, Mat(), Imgproc.RETR_LIST, Imgproc.CHAIN_APPROX_SIMPLE)
-    val min = s.cols() * s.rows() * 0.15
-    for (c in found.sortedByDescending { Imgproc.contourArea(it) }) {
-        if (Imgproc.contourArea(c) < min) break
-        val curve = MatOfPoint2f(*c.toArray())
-        val out = MatOfPoint2f()
-        Imgproc.approxPolyDP(curve, out, 0.02 * Imgproc.arcLength(curve, true), true)
-        val p = out.toArray()
-        if (p.size == 4 && Imgproc.isContourConvex(MatOfPoint(*p))) {
-            val order = listOf(p.minBy { it.x + it.y }, p.minBy { it.y - it.x },
-                p.maxBy { it.x + it.y }, p.maxBy { it.y - it.x })
-            return order.map { PointF((it.x / s.cols()).toFloat(), (it.y / s.rows()).toFloat()) }
+    val mats = mutableListOf<Mat>()
+    fun <T : Mat> keep(m: T): T { mats.add(m); return m }
+    try {
+        val src = keep(Mat())
+        Utils.bitmapToMat(b, src)
+        val s = keep(Mat())
+        Imgproc.resize(src, s, CvSize(500.0, src.rows() * 500.0 / src.cols()))
+        Imgproc.cvtColor(s, s, Imgproc.COLOR_RGBA2GRAY)
+        Imgproc.GaussianBlur(s, s, CvSize(5.0, 5.0), 0.0)
+        Imgproc.Canny(s, s, 40.0, 130.0)
+        Imgproc.dilate(s, s, keep(Mat.ones(3, 3, 0)))
+        val found = ArrayList<MatOfPoint>()
+        Imgproc.findContours(s, found, keep(Mat()), Imgproc.RETR_LIST, Imgproc.CHAIN_APPROX_SIMPLE)
+        found.forEach { keep(it) }
+        val min = s.cols() * s.rows() * 0.15
+        for (c in found.sortedByDescending { Imgproc.contourArea(it) }) {
+            if (Imgproc.contourArea(c) < min) break
+            val curve = keep(MatOfPoint2f(*c.toArray()))
+            val out = keep(MatOfPoint2f())
+            Imgproc.approxPolyDP(curve, out, 0.02 * Imgproc.arcLength(curve, true), true)
+            val p = out.toArray()
+            if (p.size == 4 && Imgproc.isContourConvex(keep(MatOfPoint(*p)))) {
+                val order = listOf(p.minBy { it.x + it.y }, p.minBy { it.y - it.x },
+                    p.maxBy { it.x + it.y }, p.maxBy { it.y - it.x })
+                return order.map { PointF((it.x / s.cols()).toFloat(), (it.y / s.rows()).toFloat()) }
+            }
         }
-    }
-    return null
+        return null
+    } finally { mats.forEach { it.release() } }
 }
 
 private fun flatten(b: Bitmap, q: List<PointF>): Bitmap {
@@ -74,13 +78,17 @@ private fun flatten(b: Bitmap, q: List<PointF>): Bitmap {
     fun d(i: Int, j: Int) = hypot(p[i].x - p[j].x, p[i].y - p[j].y)
     val w = maxOf(d(0, 1), d(3, 2)).toInt()
     val h = maxOf(d(0, 3), d(1, 2)).toInt()
-    val t = Imgproc.getPerspectiveTransform(MatOfPoint2f(*p.toTypedArray()),
-        MatOfPoint2f(Pt(0.0, 0.0), Pt(w.toDouble(), 0.0), Pt(w.toDouble(), h.toDouble()), Pt(0.0, h.toDouble())))
+    val from = MatOfPoint2f(*p.toTypedArray())
+    val to = MatOfPoint2f(Pt(0.0, 0.0), Pt(w.toDouble(), 0.0), Pt(w.toDouble(), h.toDouble()), Pt(0.0, h.toDouble()))
+    val t = Imgproc.getPerspectiveTransform(from, to)
     val src = Mat()
     Utils.bitmapToMat(b, src)
     val out = Mat()
     Imgproc.warpPerspective(src, out, t, CvSize(w.toDouble(), h.toDouble()), Imgproc.INTER_CUBIC)
-    return Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { Utils.matToBitmap(out, it) }
+    val result = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    Utils.matToBitmap(out, result)
+    listOf(from, to, t, src, out).forEach { it.release() }
+    return result
 }
 
 private fun enhance(b: Bitmap): Bitmap {
@@ -88,13 +96,17 @@ private fun enhance(b: Bitmap): Bitmap {
     Utils.bitmapToMat(b, src)
     Imgproc.cvtColor(src, src, Imgproc.COLOR_RGBA2RGB)
     val bg = Mat()
+    val kernel = Mat.ones(5, 5, 0)
     Imgproc.resize(src, bg, CvSize(src.cols() / 8.0, src.rows() / 8.0))
-    Imgproc.dilate(bg, bg, Mat.ones(5, 5, 0))
+    Imgproc.dilate(bg, bg, kernel)
     Imgproc.GaussianBlur(bg, bg, CvSize(21.0, 21.0), 0.0)
     Imgproc.resize(bg, bg, src.size())
     Core.divide(src, bg, src, 255.0)
     src.convertTo(src, -1, 1.25, -55.0)
-    return Bitmap.createBitmap(b.width, b.height, Bitmap.Config.ARGB_8888).also { Utils.matToBitmap(src, it) }
+    val result = Bitmap.createBitmap(b.width, b.height, Bitmap.Config.ARGB_8888)
+    Utils.matToBitmap(src, result)
+    listOf(src, bg, kernel).forEach { it.release() }
+    return result
 }
 
 private fun upright(p: ImageProxy): Bitmap {
@@ -233,7 +245,7 @@ class SmartCamActivity : ComponentActivity() {
                         page.canvas.drawBitmap(b, null, RectF(0f, 0f, 595f, h.toFloat()), Paint(Paint.FILTER_BITMAP_FLAG))
                         doc.finishPage(page)
                     }
-                    val dir = File(filesDir, "docs").apply { mkdirs() }
+                    val dir = File(File(filesDir, "docs"), intent.getStringExtra("folder") ?: "").apply { mkdirs() }
                     File(dir, "$name.pdf").outputStream().use { doc.writeTo(it) }
                     doc.close()
                 }
@@ -308,6 +320,11 @@ class SmartCamActivity : ComponentActivity() {
                 Button({ take() }, enabled = !busy) { Text("Capture") }
                 TextButton({ cancelCount(); saving = true }, enabled = pages.isNotEmpty() && !busy) { Text("Done") }
             }
+            var leaving by remember { mutableStateOf(false) }
+            androidx.activity.compose.BackHandler(pages.isNotEmpty()) { leaving = true }
+            if (leaving) AlertDialog({ leaving = false }, title = { Text("Discard ${pages.size} page(s)?") },
+                confirmButton = { TextButton({ pages.forEach { it.delete() }; finish() }) { Text("Discard") } },
+                dismissButton = { TextButton({ leaving = false }) { Text("Keep") } })
             if (saving) AlertDialog({ saving = false }, title = { Text("Save as") },
                 text = { Column {
                     TextButton({ save(false, true) }) { Text("Image (JPG)") }

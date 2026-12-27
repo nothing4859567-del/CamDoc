@@ -79,7 +79,7 @@ class OrganizeActivity : ComponentActivity() {
                     LazyColumn(Modifier.padding(horizontal = 16.dp).navigationBarsPadding(),
                         verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         item {
-                            Card(Modifier.fillMaxWidth()) {
+                            CamCard(Modifier.fillMaxWidth()) {
                                 Column(Modifier.padding(14.dp)) {
                                     Text("Scan: ${files.size} files, ${size(docs)}")
                                     Text("Recycle bin: ${size(trashDir)}")
@@ -104,7 +104,7 @@ class OrganizeActivity : ComponentActivity() {
                                 Modifier.fillMaxWidth(), enabled = !busy) { Text("${selected.size} files: Merge") }
                         }
                         items(shown, key = { it.path }) { f ->
-                            Card(Modifier.fillMaxWidth()) {
+                            CamCard(Modifier.fillMaxWidth()) {
                                 Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Checkbox(f in selected, { on ->
                                         selected = if (on) selected + f else selected - f })

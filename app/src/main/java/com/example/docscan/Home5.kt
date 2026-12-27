@@ -49,7 +49,7 @@ fun DocCard(f: File, grid: Boolean, selected: Boolean, modifier: Modifier,
             image?.let { Image(it, null, Modifier.fillMaxSize()) } ?: Icon(Icons.Rounded.PictureAsPdf, null)
         }
     }
-    Card(modifier.combinedClickable(onClick = click, onLongClick = hold), elevation = CardDefaults.cardElevation(6.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+    CamCard(modifier.combinedClickable(onClick = click, onLongClick = hold), elevation = CardDefaults.cardElevation(6.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null) {
         if (grid) Column(Modifier.padding(10.dp)) {
             picture(Modifier.fillMaxWidth().height(150.dp))

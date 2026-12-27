@@ -63,7 +63,7 @@ class EditActivity : ComponentActivity() {
                         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             itemsIndexed(list, key = { _, p -> p.index }) { i, page ->
                                 val angle by animateFloatAsState(page.turn.toFloat(), label = "turn")
-                                Card(Modifier.animateItem().fillMaxWidth()) {
+                                CamCard(Modifier.animateItem().fillMaxWidth()) {
                                     Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Image(page.image.asImageBitmap(), null, Modifier.size(100.dp).rotate(angle))
                                         TextButton({ if (i > 0) list.add(i - 1, list.removeAt(i)) }) { Text("↑") }

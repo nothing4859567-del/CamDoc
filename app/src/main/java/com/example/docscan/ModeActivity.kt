@@ -173,7 +173,7 @@ class ModeActivity : ComponentActivity() {
                         LazyColumn(Modifier.padding(16.dp).navigationBarsPadding(),
                             verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(files, key = { it.path }) { f ->
-                                Card(Modifier.fillMaxWidth()) {
+                                CamCard(Modifier.fillMaxWidth()) {
                                     Column(Modifier.padding(12.dp)) {
                                         Text(f.nameWithoutExtension)
                                         TextButton({ suggest(f) }, enabled = !busy) { Text("Suggest name") }

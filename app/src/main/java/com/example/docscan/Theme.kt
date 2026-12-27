@@ -41,8 +41,8 @@ private val dark = darkColorScheme(
     primary = Color(0xFF5EEAD4), onPrimary = Color(0xFF042F2E),
     secondaryContainer = Color(0x4D38BDF8), background = Color.Transparent, surface = Color.Transparent,
     onBackground = Color(0xFFF1F5F9), onSurface = Color(0xFFF1F5F9), onSurfaceVariant = Color(0xFF94A3B8),
-    surfaceVariant = glass, surfaceContainerHighest = glass, surfaceContainerLow = glass,
-    surfaceContainer = Color(0xF2111C33), surfaceContainerHigh = Color(0xFF16223D), outline = Color(0x33FFFFFF))
+    surfaceVariant = Color(0xFF13203A), surfaceContainerHighest = Color(0xFF13203A), surfaceContainerLow = Color(0xFF13203A),
+    surfaceContainer = Color(0xFF182848), surfaceContainerHigh = Color(0xFF1C2E4F), outline = Color(0x33FFFFFF))
 private val bright = lightColorScheme(
     primary = Color(0xFF0F766E), onPrimary = Color.White, secondaryContainer = Color(0xFFCCFBF1),
     background = Color(0xFFF4F7FB), surface = Color(0xFFF4F7FB),

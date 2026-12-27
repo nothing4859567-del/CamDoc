@@ -32,3 +32,13 @@ private val camShapes = Shapes(
 @Composable
 fun CamTheme(content: @Composable () -> Unit) =
     MaterialTheme(colorScheme = camColors, typography = camType, shapes = camShapes, content = content)
+
+@Composable
+fun CamCard(
+    modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier,
+    shape: androidx.compose.ui.graphics.Shape = MaterialTheme.shapes.large,
+    colors: androidx.compose.material3.CardColors = androidx.compose.material3.CardDefaults.cardColors(),
+    elevation: androidx.compose.material3.CardElevation = androidx.compose.material3.CardDefaults.cardElevation(4.dp),
+    border: androidx.compose.foundation.BorderStroke? = null,
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit
+) = androidx.compose.material3.Card(modifier, shape, colors, elevation, border, content)

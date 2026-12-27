@@ -21,6 +21,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -87,7 +88,7 @@ class MainActivity : ComponentActivity() {
 
     private val smart = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (it.resultCode == 2) classicScan() }
-    private fun scan() { smart.launch(Intent(this, SmartCamActivity::class.java)) }
+    private fun scan() { smart.launch(Intent(this, SmartCamActivity::class.java).putExtra("folder", folder)) }
 
     private fun classicScan() {
         val options = GmsDocumentScannerOptions.Builder().setGalleryImportAllowed(true)
@@ -188,11 +189,11 @@ class MainActivity : ComponentActivity() {
         LaunchedEffect(Unit) { if (quickScan) { quickScan = false; scan() } }
         Welcome()
         Scaffold(bottomBar = {
-            Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) {
+            Surface(shadowElevation = 16.dp, color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) {
                 Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(10.dp),
                     Arrangement.SpaceEvenly, Alignment.CenterVertically) {
                     Nav(Icons.Rounded.Home, "Home", tab == 0) { tab = 0 }
-                    Box(Modifier.size(68.dp).press().clip(CircleShape).background(brand).clickable { scan() }, Alignment.Center) {
+                    Box(Modifier.size(68.dp).press().shadow(12.dp, CircleShape).clip(CircleShape).background(brand).clickable { scan() }, Alignment.Center) {
                         Icon(Icons.Rounded.CameraAlt, "Scan", Modifier.size(32.dp), tint = Color.White)
                     }
                     Nav(Icons.Rounded.GridView, "Tools", tab == 1) { tab = 1 }
@@ -279,7 +280,7 @@ class MainActivity : ComponentActivity() {
                     items(last, key = { it.path }) { f ->
                         val image by produceState<ImageBitmap?>(null, f.path, f.lastModified()) {
                             value = withContext(Dispatchers.IO) { thumb(f) } }
-                        Card(Modifier.width(112.dp).press().clickable { open(f) }) {
+                        CamCard(Modifier.width(112.dp).press().clickable { open(f) }) {
                             Box(Modifier.fillMaxWidth().height(124.dp).padding(8.dp), Alignment.Center) {
                                 image?.let { Image(it, null, Modifier.fillMaxSize()) }
                                     ?: Icon(Icons.Rounded.PictureAsPdf, null)
