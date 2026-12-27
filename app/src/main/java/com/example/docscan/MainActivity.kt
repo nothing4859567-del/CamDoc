@@ -85,7 +85,11 @@ class MainActivity : ComponentActivity() {
         } catch (e: Exception) { toast("Could not save") }
     }
 
-    private fun scan() {
+    private val smart = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == 2) classicScan() }
+    private fun scan() { smart.launch(Intent(this, SmartCamActivity::class.java)) }
+
+    private fun classicScan() {
         val options = GmsDocumentScannerOptions.Builder().setGalleryImportAllowed(true)
             .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_PDF)
             .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL).build()

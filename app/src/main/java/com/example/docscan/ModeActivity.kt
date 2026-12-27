@@ -156,6 +156,11 @@ class ModeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         tool = intent.getStringExtra("tool") ?: "Book"
+        if (tool == "ID both sides") {
+            startActivity(android.content.Intent(this, SmartCamActivity::class.java).putExtra("id", true))
+            finish()
+            return
+        }
         if (tool != "Auto name" && savedInstanceState == null) scan()
         setContent {
             CamTheme {

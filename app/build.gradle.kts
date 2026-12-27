@@ -10,10 +10,11 @@ android {
         applicationId = "com.example.docscan"
         minSdk = 33
         targetSdk = 35
-        versionCode = 70
-        versionName = "7.0"
+        versionCode = 71
+        versionName = "7.1"
     }
     buildFeatures { compose = true }
+    packaging { jniLibs { pickFirsts += "**/libc++_shared.so" } }
     signingConfigs { getByName("debug") { storeFile = file("debug.keystore") } }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -22,6 +23,10 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
+    implementation("org.opencv:opencv:4.10.0")
+    implementation("androidx.camera:camera-camera2:1.4.1")
+    implementation("androidx.camera:camera-lifecycle:1.4.1")
+    implementation("androidx.camera:camera-view:1.4.1")
     implementation("com.google.mlkit:translate:17.0.3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.compose.material:material-icons-core")

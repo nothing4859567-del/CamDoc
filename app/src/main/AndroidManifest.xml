@@ -6,6 +6,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
     <application android:name=".CamApp" android:largeHeap="true" android:icon="@drawable/ic_cam" android:requestLegacyExternalStorage="true" android:label="Cam Doc"
         android:theme="@style/Cam">
         <activity android:name=".MainActivity" android:exported="true">
@@ -77,5 +78,6 @@
         <activity android:name=".TemplateActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
         <activity android:name=".BatchActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
         <activity android:name=".LockActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
+        <activity android:name=".SmartCamActivity" android:screenOrientation="portrait" />
     </application>
 </manifest>
