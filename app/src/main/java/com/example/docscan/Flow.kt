@@ -89,6 +89,7 @@ private fun sections(): List<Section> {
         Section("PDF plus", Color(0xFFF9A8D4), listOf(Item("Excel to PDF", "Excel to PDF", Icons.Rounded.TableChart, PdfPlusActivity::class.java), Item("HTML to PDF", "HTML to PDF", Icons.Rounded.Language, PdfPlusActivity::class.java), Item("Repair PDF", "Repair PDF", Icons.Rounded.Build, PdfPlusActivity::class.java), Item("Crop PDF", "Crop PDF", Icons.Rounded.Crop, PdfPlusActivity::class.java), Item("Compare PDF", "Compare PDF", Icons.Rounded.Compare, PdfPlusActivity::class.java), Item("PDF to Markdown", "PDF to Markdown", Icons.Rounded.Code, PdfPlusActivity::class.java), Item("Translate PDF", "Translate PDF", Icons.Rounded.Translate, PdfPlusActivity::class.java))),
         Section("Study", Color(0xFFFCD34D), listOf(Item("AI summary", "AI summary", Icons.Rounded.AutoAwesome, AiActivity::class.java))),
         Section("Study", Color(0xFFFCD34D), listOf(Item("Templates", "Templates", Icons.Rounded.Description, TemplateActivity::class.java))),
+        Section("Organize", Color(0xFFB8F27C), listOf(Item("Batch rename", "Batch rename", Icons.Rounded.DriveFileRenameOutline, BatchActivity::class.java))),
         Section("Utility", Color(0xFFC3A6FF), listOf(
             Item("Expense CSV", "Expense CSV export", Icons.Rounded.TableChart, e),
             Item("Backup", "Backup", Icons.Rounded.Backup, e),
