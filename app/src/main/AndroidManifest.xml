@@ -73,5 +73,6 @@
         <activity android:name=".SettingsActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
         <activity android:name=".WifiActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
         <activity android:name=".PdfPlusActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
+        <activity android:name=".AiActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
     </application>
 </manifest>
