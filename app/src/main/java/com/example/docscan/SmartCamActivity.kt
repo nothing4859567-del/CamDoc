@@ -18,6 +18,10 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.Image
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -148,6 +152,8 @@ private fun upright(p: ImageProxy): Bitmap {
     return Bitmap.createBitmap(b, 0, 0, b.width, b.height, m, true)
 }
 
+private class Shot(val image: Bitmap, val quad: List<PointF>)
+
 class SmartCamActivity : ComponentActivity() {
     private var id = false
     private var quad by mutableStateOf<List<PointF>?>(null)
@@ -160,6 +166,8 @@ class SmartCamActivity : ComponentActivity() {
     private var pages by mutableStateOf(listOf<File>())
     private var last: List<PointF>? = null
     private var steady = 0
+    private var adjust by mutableStateOf(false)
+    private var editing by mutableStateOf<Shot?>(null)
     private var lost = 0
     private var armed = true
     private var shot: List<PointF>? = null
@@ -199,14 +207,14 @@ class SmartCamActivity : ComponentActivity() {
         last = q
         if (!armed) { if (shot?.let { far(it, q) > 0.12f } != false) armed = true; return }
         if (move > 0.08f) cancelCount() else if (move < 0.035f) steady++
-        if (auto && !busy && !saving && count == 0 && steady >= 6 && !(id && pages.size >= 2)) {
+        if (auto && !busy && !saving && editing == null && count == 0 && steady >= 6 && !(id && pages.size >= 2)) {
             count = 3
             main.postDelayed(tick, 800)
         }
     }
 
     private fun take() {
-        if (busy || (id && pages.size >= 2)) return
+        if (busy || editing != null || (id && pages.size >= 2)) return
         cancelCount()
         busy = true
         armed = false
@@ -216,26 +224,87 @@ class SmartCamActivity : ComponentActivity() {
                 val r = runCatching {
                     val full = upright(image)
                     val q = findQuad(full)
-                    var page = if (q != null) flatten(full, q) else full
-                    if (clean && !id) page = enhance(page)
-                    val f = File(cacheDir, "page_${System.nanoTime()}.jpg")
-                    f.outputStream().use { page.compress(Bitmap.CompressFormat.JPEG, 95, it) }
-                    f to (q != null)
+                    if (adjust || q == null) null to Shot(full, q ?: listOf(PointF(0.08f, 0.08f),
+                        PointF(0.92f, 0.08f), PointF(0.92f, 0.92f), PointF(0.08f, 0.92f)))
+                    else makePage(full, q) to null
                 }
                 image.close()
                 runOnUiThread {
                     busy = false
-                    r.onSuccess { (f, cropped) ->
-                        pages = pages + f
-                        if (!cropped) toast("Edges not found, full photo kept")
-                        if (id && pages.size == 2) saving = true else if (id) toast("Now turn the card over")
-                    }.onFailure { toast("Capture failed: ${it.message}") }
+                    r.onSuccess { (f, shotToFix) -> if (f != null) add(f) else editing = shotToFix }
+                        .onFailure { toast("Capture failed: ${it.message}") }
                 }
             }
             override fun onError(e: ImageCaptureException) {
                 runOnUiThread { busy = false; toast("Capture failed: ${e.message}") }
             }
         })
+    }
+
+    private fun makePage(full: Bitmap, q: List<PointF>): File {
+        var page = flatten(full, q)
+        if (clean && !id) page = enhance(page)
+        val f = File(cacheDir, "page_${System.nanoTime()}.jpg")
+        f.outputStream().use { page.compress(Bitmap.CompressFormat.JPEG, 95, it) }
+        return f
+    }
+
+    private fun add(f: File) {
+        pages = pages + f
+        if (id && pages.size == 2) saving = true else if (id) toast("Now turn the card over")
+    }
+
+    private fun use(shot: Shot, q: List<PointF>) {
+        editing = null
+        busy = true
+        thread {
+            val r = runCatching { makePage(shot.image, q) }
+            runOnUiThread {
+                busy = false
+                r.onSuccess { add(it) }.onFailure { editing = shot; toast("Check the four corners") }
+            }
+        }
+    }
+
+    @androidx.compose.runtime.Composable
+    private fun CropScreen(shot: Shot) {
+        var points by remember(shot) { mutableStateOf(shot.quad.map { Offset(it.x, it.y) }) }
+        val picture = remember(shot) { shot.image.asImageBitmap() }
+        androidx.compose.ui.window.Dialog({ editing = null },
+            androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+            Column(Modifier.fillMaxSize().background(Ui.Black).safeDrawingPadding().padding(16.dp)) {
+                Text("Drag the dots to the corners", color = Ui.White)
+                Box(Modifier.weight(1f).fillMaxWidth().padding(16.dp), Alignment.Center) {
+                    Box(Modifier.aspectRatio(shot.image.width.toFloat() / shot.image.height)) {
+                        Image(picture, null, Modifier.fillMaxSize())
+                        Canvas(Modifier.fillMaxSize().pointerInput(shot) {
+                            var held = 0
+                            detectDragGestures(onDragStart = { at ->
+                                held = points.indices.minBy {
+                                    (Offset(points[it].x * size.width, points[it].y * size.height) - at).getDistance() }
+                            }) { change, drag ->
+                                change.consume()
+                                val old = points[held]
+                                points = points.toMutableList().also {
+                                    it[held] = Offset((old.x + drag.x / size.width).coerceIn(0f, 1f),
+                                        (old.y + drag.y / size.height).coerceIn(0f, 1f))
+                                }
+                            }
+                        }) {
+                            val q = points.map { Offset(it.x * size.width, it.y * size.height) }
+                            for (i in 0..3) drawLine(Ui(0xFF5EEAD4), q[i], q[(i + 1) % 4], 6f)
+                            q.forEach { drawCircle(Ui(0xFF5EEAD4), 26f, it); drawCircle(Ui.White, 12f, it) }
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
+                    TextButton({ editing = null }) { Text("Retake") }
+                    TextButton({ points = listOf(Offset(0f, 0f), Offset(1f, 0f), Offset(1f, 1f), Offset(0f, 1f)) }) {
+                        Text("Full photo") }
+                    Button({ use(shot, points.map { PointF(it.x, it.y) }) }) { Text("Use") }
+                }
+            }
+        }
     }
 
     private fun sheet(list: List<Bitmap>): Bitmap {
@@ -346,6 +415,7 @@ class SmartCamActivity : ComponentActivity() {
                 if (busy) CircularProgressIndicator()
             }
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
+                TextButton({ adjust = !adjust }) { Text(if (adjust) "Adjust on" else "Adjust off") }
                 TextButton({ auto = !auto; cancelCount() }) { Text(if (auto) "Auto on" else "Auto off") }
                 if (!id) TextButton({ clean = !clean }) { Text(if (clean) "Enhance on" else "Enhance off") }
                 if (!id && callingActivity != null) TextButton({ setResult(2); finish() }) { Text("Classic") }
@@ -361,6 +431,7 @@ class SmartCamActivity : ComponentActivity() {
             if (leaving) AlertDialog({ leaving = false }, title = { Text("Discard ${pages.size} page(s)?") },
                 confirmButton = { TextButton({ pages.forEach { it.delete() }; finish() }) { Text("Discard") } },
                 dismissButton = { TextButton({ leaving = false }) { Text("Keep") } })
+            editing?.let { CropScreen(it) }
             if (saving) AlertDialog({ saving = false }, title = { Text("Save as") },
                 text = { Column {
                     TextButton({ save(false, true) }) { Text("Image (JPG)") }
