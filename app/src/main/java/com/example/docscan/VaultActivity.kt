@@ -106,6 +106,7 @@ class VaultActivity : ComponentActivity() {
             val out = File(vault, "${UUID.randomUUID()}.bin")
             out.writeBytes(seal(k, f.name, f.readBytes()))
             check(unseal(k, out.readBytes()).second.size.toLong() == f.length())
+            File(filesDir, "index/${f.lastModified()}_${f.length()}.txt").delete()
             f.delete()
             File(filesDir, "text/${f.nameWithoutExtension}.txt").delete()
             val list = items(k)

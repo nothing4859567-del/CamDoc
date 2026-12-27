@@ -160,9 +160,8 @@ class Plus2Activity : ComponentActivity() {
             pick.launch(arrayOf(if (tool == "Photo sheet") "image/*" else "application/pdf"))
         setContent {
             MaterialTheme(colorScheme = camColors) {
-                Surface(Modifier.fillMaxSize()) {
+                CamSurface(tool) {
                     Column(Modifier.safeDrawingPadding().padding(20.dp)) {
-                        Text(tool, style = MaterialTheme.typography.headlineSmall)
                         if (tool == "Cleaner") Button({ run(null) }, enabled = !busy) { Text("Clean") }
                         if (tool == "Read aloud") TextButton({ tts?.stop() }) { Text("Stop") }
                         Text(note, maxLines = 25)

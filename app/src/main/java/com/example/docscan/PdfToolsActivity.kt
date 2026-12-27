@@ -137,6 +137,7 @@ class PdfToolsActivity : ComponentActivity() {
                 }
             }
         }
+        require(tool != "Compress" || out.length() < files[0].length()) { "This PDF is already small" }
         return out
     }
 

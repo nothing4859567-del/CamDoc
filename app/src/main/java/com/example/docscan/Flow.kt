@@ -73,7 +73,7 @@ private fun sections(): List<Section> {
             Item("Page number", "Page number", Icons.Rounded.Numbers, p),
             Item("Watermark", "Watermark", Icons.Rounded.WaterDrop, p),
             Item("Signature", "Add signature", Icons.Rounded.Draw, e))),
-        Section("Plus", Color(0xFF7CE38B), listOf(Item("Chakri photo", "Chakri photo", Icons.Rounded.Portrait, PlusActivity::class.java), Item("Signature size", "Chakri signature", Icons.Rounded.Gesture, PlusActivity::class.java), Item("Collage", "Collage", Icons.Rounded.Dashboard, PlusActivity::class.java), Item("PDF grayscale", "PDF grayscale", Icons.Rounded.Contrast, PlusActivity::class.java), Item("Auto backup", "Auto backup", Icons.Rounded.CloudSync, PlusActivity::class.java))),
+        Section("Plus", Color(0xFF7CE38B), listOf(Item("Job photo", "Job photo", Icons.Rounded.Portrait, PlusActivity::class.java), Item("Signature size", "Job signature", Icons.Rounded.Gesture, PlusActivity::class.java), Item("Collage", "Collage", Icons.Rounded.Dashboard, PlusActivity::class.java), Item("PDF grayscale", "PDF grayscale", Icons.Rounded.Contrast, PlusActivity::class.java), Item("Auto backup", "Auto backup", Icons.Rounded.CloudSync, PlusActivity::class.java))),
         Section("More", Color(0xFFFF9ECF), listOf(Item("Photo sheet", "Photo sheet", Icons.Rounded.Face, Plus2Activity::class.java), Item("2 page in 1", "2 page in 1", Icons.Rounded.ViewAgenda, Plus2Activity::class.java), Item("Reverse pages", "Reverse pages", Icons.Rounded.SwapVert, Plus2Activity::class.java), Item("Read aloud", "Read aloud", Icons.Rounded.RecordVoiceOver, Plus2Activity::class.java), Item("Cleaner", "Cleaner", Icons.Rounded.CleaningServices, Plus2Activity::class.java))),
         Section("Secure", Color(0xFFFFD166), listOf(Item("Locked folder", "Locked folder", Icons.Rounded.Lock, VaultActivity::class.java), Item("Secure backup", "Secure backup", Icons.Rounded.Shield, VaultActivity::class.java))),
         Section("Edit", Color(0xFF6EE7F9), listOf(Item("Mark & hide", "Mark", Icons.Rounded.Draw, MarkActivity::class.java))),
@@ -98,9 +98,9 @@ private fun sections(): List<Section> {
 
 private fun grouped(): List<Section> {
     val old = sections()
-    val items = old.flatMap { it.items }
+    val items = old.flatMap { it.items }.filter { it.tool != "ID card" }
     fun titled(vararg t: String) = old.filter { it.title in t }.flatMap { it.items }.map { it.label }
-    val image = titled("Image") + listOf("Chakri photo", "Signature size", "Collage", "Photo sheet")
+    val image = titled("Image") + listOf("Job photo", "Signature size", "Collage", "Photo sheet")
     val pdf = titled("PDF tools", "PDF plus", "Forms", "Edit") +
         listOf("PDF grayscale", "2 page in 1", "Reverse pages")
     val groups = listOf(

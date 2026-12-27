@@ -144,8 +144,8 @@ class PlusActivity : ComponentActivity() {
         thread {
             val r = runCatching {
                 when (tool) {
-                    "Chakri photo" -> sized(list[0], 300, 300, true)
-                    "Chakri signature" -> sized(list[0], 300, 80, false)
+                    "Job photo" -> sized(list[0], 300, 300, true)
+                    "Job signature" -> sized(list[0], 300, 80, false)
                     "Collage" -> collage(list)
                     else -> gray(list[0])
                 }
@@ -171,9 +171,8 @@ class PlusActivity : ComponentActivity() {
         val prefs = getSharedPreferences("auto", 0)
         setContent {
             MaterialTheme(colorScheme = camColors) {
-                Surface(Modifier.fillMaxSize()) {
+                CamSurface(tool) {
                     Column(Modifier.safeDrawingPadding().padding(20.dp)) {
-                        Text(tool, style = MaterialTheme.typography.headlineSmall)
                         if (tool == "Auto backup") {
                             var on by remember { mutableStateOf(prefs.getBoolean("on", false)) }
                             Switch(on, {

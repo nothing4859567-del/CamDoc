@@ -72,6 +72,7 @@ class MainActivity : ComponentActivity() {
         docs = dir.walk().filter { it.isFile && it.extension == "pdf" }.toList()
             .sortedWith(compareByDescending<File> { it.name in pins }.thenByDescending { it.lastModified() })
         recent = getSharedPreferences("recent", MODE_PRIVATE).getString("r", "")!!.lines()
+        selected = selected.filter { it.exists() }.toSet()
     }
     override fun onResume() { super.onResume(); refresh(); autoBackup(this) }
 
@@ -374,14 +375,18 @@ class MainActivity : ComponentActivity() {
             AlertDialog({ moving = null }, {}, title = { Text("Move to") }, text = {
                 Column { (listOf("") + folders()).forEach { n -> TextButton({
                     val target = File(File(dir, n), f.name)
-                    if (!target.exists()) f.renameTo(target)
+                    if (target.exists()) toast("A file with this name is already there") else f.renameTo(target)
                     refresh(); moving = null
                 }) { Text(n.ifEmpty { "No folder" }) } } } })
         }
         renaming?.let { f -> Ask("Rename", f.nameWithoutExtension, { renaming = null }) { name ->
             val target = File(f.parentFile, "${name.replace("/", "_")}.pdf")
             if (name.isEmpty() || target.exists() || !f.renameTo(target)) toast("This name cannot be used")
-            else textFile(f).renameTo(textFile(target))
+            else {
+                textFile(f).renameTo(textFile(target))
+                val p = prefs().getStringSet("p", emptySet())!!
+                if (f.name in p) prefs().edit().putStringSet("p", p - f.name + target.name).apply()
+            }
             refresh()
         } }
         newFolder?.let { Ask("New folder", "", { newFolder = null }) { name ->
