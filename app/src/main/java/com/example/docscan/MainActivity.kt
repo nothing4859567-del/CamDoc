@@ -161,7 +161,7 @@ class MainActivity : ComponentActivity() {
                 }.setNegativeButton("Close", null).show()
         }
         setContent { MaterialTheme(colorScheme = camColors) {
-            var unlockedNow by remember { mutableStateOf(unlocked || prefs().getString("pin", "") == "") }
+            var unlockedNow by remember { mutableStateOf(true) }
             if (unlockedNow) App() else Column(Modifier.fillMaxSize().padding(32.dp),
                 Arrangement.Center, Alignment.CenterHorizontally) {
                 var pin by remember { mutableStateOf("") }

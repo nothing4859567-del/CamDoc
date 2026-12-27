@@ -57,11 +57,11 @@ class CamApp : Application() {
         super.onCreate()
         Look.load(this)
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
-            override fun onActivityResumed(a: Activity) = Look.paint(a)
+            override fun onActivityResumed(a: Activity) { Look.paint(a); AppLock.resume(a) }
             override fun onActivityCreated(a: Activity, b: Bundle?) {}
-            override fun onActivityStarted(a: Activity) {}
+            override fun onActivityStarted(a: Activity) = AppLock.started()
             override fun onActivityPaused(a: Activity) {}
-            override fun onActivityStopped(a: Activity) {}
+            override fun onActivityStopped(a: Activity) = AppLock.stopped()
             override fun onActivitySaveInstanceState(a: Activity, b: Bundle) {}
             override fun onActivityDestroyed(a: Activity) {}
         })

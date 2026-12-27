@@ -142,7 +142,7 @@ class SettingsActivity : ComponentActivity() {
                         Button({
                             pins.edit().putString("pin", pin.trim()).apply()
                             locked = pin.isNotBlank()
-                            MainActivity.unlocked = true
+                            AppLock.ok = true
                             pin = ""
                             Toast.makeText(this@SettingsActivity, "Saved", Toast.LENGTH_SHORT).show()
                         }) { Text("Save PIN") }
