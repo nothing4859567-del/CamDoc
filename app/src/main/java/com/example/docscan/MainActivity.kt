@@ -140,7 +140,7 @@ class MainActivity : ComponentActivity() {
     private fun thumb(f: File): ImageBitmap? = synchronized(MainActivity::class.java) { runCatching {
         ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
             PdfRenderer(fd).use { r -> r.openPage(0).use { p ->
-                val b = Bitmap.createBitmap(180, 240, Bitmap.Config.ARGB_8888)
+                val b = Bitmap.createBitmap(360, 480, Bitmap.Config.ARGB_8888)
                 b.eraseColor(android.graphics.Color.WHITE)
                 p.render(b, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                 b.asImageBitmap()
@@ -189,12 +189,14 @@ class MainActivity : ComponentActivity() {
         LaunchedEffect(Unit) { if (quickScan) { quickScan = false; scan() } }
         Welcome()
         Scaffold(bottomBar = {
-            Surface(shadowElevation = 16.dp, color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) {
-                Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(10.dp),
-                    Arrangement.SpaceEvenly, Alignment.CenterVertically) {
+            Surface(shadowElevation = 12.dp, color = MaterialTheme.colorScheme.surfaceVariant) {
+                Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(12.dp, 8.dp),
+                    Arrangement.SpaceBetween, Alignment.CenterVertically) {
                     Nav(Icons.Rounded.Home, "Home", tab == 0) { tab = 0 }
-                    Box(Modifier.size(68.dp).press().shadow(12.dp, CircleShape).clip(CircleShape).background(brand).clickable { scan() }, Alignment.Center) {
-                        Icon(Icons.Rounded.CameraAlt, "Scan", Modifier.size(32.dp), tint = camColors.onPrimary)
+                    Button({ scan() }, Modifier.height(56.dp).width(160.dp).press(),
+                        shape = MaterialTheme.shapes.large) {
+                        Icon(Icons.Rounded.CameraAlt, null)
+                        Text("Scan", Modifier.padding(start = 10.dp), style = MaterialTheme.typography.titleMedium)
                     }
                     Nav(Icons.Rounded.GridView, "Tools", tab == 1) { tab = 1 }
                 }
@@ -243,84 +245,90 @@ class MainActivity : ComponentActivity() {
         val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
         val columns = if (grid) maxOf(2, wide / 200) else maxOf(1, wide / 420)
 
-        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyColumn(contentPadding = PaddingValues(20.dp, 16.dp, 20.dp, 24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Cam Doc", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                        Text("${docs.size} documents, ${"%.1f".format(docs.sumOf { it.length() } / 1048576.0)} MB",
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Cam Doc", style = MaterialTheme.typography.headlineMedium)
+                        Text("${docs.size} documents", style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     IconButton({ startActivity(Intent(this@MainActivity, MoreActivity::class.java)) }) {
                         Icon(Icons.Rounded.Inventory2, "Manage") }
                     IconButton({ startActivity(Intent(this@MainActivity, SettingsActivity::class.java)) }) {
                         Icon(Icons.Rounded.Settings, "Settings") }
                 }
-                TextField(query, { query = it }, Modifier.fillMaxWidth().padding(top = 12.dp), singleLine = true,
-                    leadingIcon = { Icon(Icons.Rounded.Search, null) }, placeholder = { Text("Search documents") },
-                    shape = CircleShape, colors = TextFieldDefaults.colors(
-                        focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent))
+                OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(top = 16.dp),
+                    singleLine = true, shape = MaterialTheme.shapes.large,
+                    leadingIcon = { Icon(Icons.Rounded.Search, null) }, placeholder = { Text("Search documents") })
             }
             if (selected.isNotEmpty()) stickyHeader {
                 SelectBar(selected.toList()) { selected = emptySet(); refresh() }
             }
-            item { QuickActions() }
-            item {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(listOf("") + folders()) { n ->
-                        FilterChip(folder == n, { folder = n }, { Text(n.ifEmpty { "All" }) }) }
-                    if (folder.isNotEmpty()) item { AssistChip({ deletingFolder = true }, { Text("Delete folder") }) }
-                    item { AssistChip({ newFolder = "" }, { Text("New folder") },
-                        leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, null, Modifier.size(18.dp)) }) }
-                }
-            }
-            if (query.isEmpty() && last.isNotEmpty()) item {
-                Text("Recent", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                LazyRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (query.isEmpty() && folder.isEmpty() && last.isNotEmpty()) item {
+                Text("Recent", style = MaterialTheme.typography.titleLarge)
+                LazyRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     items(last, key = { it.path }) { f ->
                         val image by produceState<ImageBitmap?>(null, f.path, f.lastModified()) {
                             value = withContext(Dispatchers.IO) { thumb(f) } }
-                        CamCard(Modifier.width(112.dp).press().clickable { open(f) }) {
-                            Box(Modifier.fillMaxWidth().height(124.dp).padding(8.dp), Alignment.Center) {
-                                image?.let { Image(it, null, Modifier.fillMaxSize()) }
-                                    ?: Icon(Icons.Rounded.PictureAsPdf, null)
+                        Column(Modifier.width(146.dp).press().clickable { open(f) }) {
+                            Surface(Modifier.fillMaxWidth().height(194.dp), shape = MaterialTheme.shapes.small,
+                                color = MaterialTheme.colorScheme.surfaceVariant, shadowElevation = 4.dp,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    image?.let { Image(it, null, Modifier.fillMaxSize(),
+                                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                                        alignment = Alignment.TopCenter) }
+                                        ?: Icon(Icons.Rounded.PictureAsPdf, null)
+                                }
                             }
-                            Text(f.nameWithoutExtension, Modifier.padding(10.dp, 0.dp, 10.dp, 10.dp), maxLines = 1,
+                            Text(f.nameWithoutExtension, Modifier.padding(top = 8.dp), maxLines = 1,
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                style = MaterialTheme.typography.labelMedium)
+                                style = MaterialTheme.typography.titleSmall)
+                            Text(SimpleDateFormat("dd MMM", Locale.US).format(Date(f.lastModified())),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
             }
             item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Documents (${shown.size})", Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    TextButton({ sort = (sort + 1) % 3; getSharedPreferences("look", 0).edit().putInt("sort", sort).apply() }) { Text(listOf("Newest", "Name", "Size")[sort]) }
+                Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("All documents", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                    TextButton({ sort = (sort + 1) % 3; getSharedPreferences("look", 0).edit().putInt("sort", sort).apply() }) {
+                        Text(listOf("Newest", "Name", "Size")[sort]) }
                     IconButton({
                         grid = !grid
                         getSharedPreferences("look", 0).edit().putBoolean("grid", grid).apply()
                     }) { Icon(if (grid) Icons.Rounded.ViewList else Icons.Rounded.GridView, "Change view") }
                 }
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(listOf("") + folders()) { n ->
+                        FilterChip(folder == n, { folder = n }, { Text(n.ifEmpty { "All" }) }) }
+                    if (folder.isNotEmpty()) item { AssistChip({ deletingFolder = true }, { Text("Delete folder") }) }
+                    item { AssistChip({ newFolder = "" }, { Text("New folder") }) }
+                }
             }
             if (shown.isEmpty()) item {
-                Column(Modifier.fillMaxWidth().padding(40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Rounded.DocumentScanner, null, Modifier.size(64.dp), tint = MaterialTheme.colorScheme.primary)
-                    Text(if (query.isEmpty()) "No documents yet" else "No matching documents", Modifier.padding(12.dp))
-                    if (query.isEmpty()) Button({ scan() }) { Text("Scan document") }
+                Column(Modifier.fillMaxWidth().padding(48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(if (query.isEmpty()) "Your desk is empty" else "No match",
+                        style = MaterialTheme.typography.headlineSmall)
+                    Text(if (query.isEmpty()) "Scan a page to start" else "Try another word",
+                        Modifier.padding(top = 6.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             items(shown.chunked(columns), key = { it[0].path }) { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     row.forEach { f ->
                         fun toggle() { selected = if (f in selected) selected - f else selected + f }
                         key(f.path) {
- Swipe(!grid && selected.isEmpty(), Modifier.weight(1f), { send(f, Intent.ACTION_SEND) },
- { trash(this@MainActivity, f); refresh(); toast("Moved to Recycle bin") }) {
- DocCard(f, grid, f in selected, Modifier.fillMaxWidth(),
-                            { if (selected.isEmpty()) open(f) else toggle() }, { toggle() }, { sheet = f })
- }
- }
+                            Swipe(!grid && selected.isEmpty(), Modifier.weight(1f), { send(f, Intent.ACTION_SEND) },
+                                { trash(this@MainActivity, f); refresh(); toast("Moved to Recycle bin") }) {
+                                DocCard(f, grid, f in selected, Modifier.fillMaxWidth(),
+                                    { if (selected.isEmpty()) open(f) else toggle() }, { toggle() }, { sheet = f })
+                            }
+                        }
                     }
                     repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
