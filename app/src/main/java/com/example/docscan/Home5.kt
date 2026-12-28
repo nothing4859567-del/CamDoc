@@ -114,16 +114,16 @@ class SettingsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val look = getSharedPreferences("look", 0)
         val pins = getSharedPreferences("pins", 0)
+        val version = packageManager.getPackageInfo(packageName, 0).versionName
         setContent {
             CamTheme {
                 CamSurface("Settings") {
                     var mode by remember { mutableStateOf(look.getInt("mode", 0)) }
-                    var grid by remember { mutableStateOf(look.getBoolean("grid", false)) }
                     var pin by remember { mutableStateOf("") }
                     var locked by remember { mutableStateOf(pins.getString("pin", "") != "") }
-                    Column(Modifier.padding(20.dp).verticalScroll(rememberScrollState()),
-                        Arrangement.spacedBy(12.dp)) {
-                        Text("Theme")
+                    Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().imePadding()
+                        .padding(20.dp), Arrangement.spacedBy(12.dp)) {
+                        Text("Appearance", style = MaterialTheme.typography.titleLarge)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("System", "Light", "Dark").forEachIndexed { n, name ->
                                 FilterChip(mode == n, {
@@ -133,10 +133,8 @@ class SettingsActivity : ComponentActivity() {
                                 }, { Text(name) })
                             }
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Grid view for files", Modifier.weight(1f))
-                            Switch(grid, { grid = it; look.edit().putBoolean("grid", it).apply() })
-                        }
+                        HorizontalDivider()
+                        Text("Security", style = MaterialTheme.typography.titleLarge)
                         OutlinedTextField(pin, { pin = it }, Modifier.fillMaxWidth(), singleLine = true,
                             label = { Text(if (locked) "New PIN (empty = lock off)" else "Set PIN") })
                         Button({
@@ -146,13 +144,15 @@ class SettingsActivity : ComponentActivity() {
                             pin = ""
                             Toast.makeText(this@SettingsActivity, "Saved", Toast.LENGTH_SHORT).show()
                         }) { Text("Save PIN") }
+                        HorizontalDivider()
+                        Text("Backup", style = MaterialTheme.typography.titleLarge)
                         listOf("Auto backup" to PlusActivity::class.java,
                             "Secure backup" to VaultActivity::class.java).forEach { (name, screen) ->
                             OutlinedButton({
                                 startActivity(Intent(this@SettingsActivity, screen).putExtra("tool", name))
                             }, Modifier.fillMaxWidth()) { Text(name) }
                         }
-                        Text("Cam Doc ${packageManager.getPackageInfo(packageName, 0).versionName}, created by MUSK")
+                        Text("Cam Doc $version, created by MUSK", style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }

@@ -120,7 +120,7 @@ class StudioActivity : ComponentActivity() {
         setContent {
             CamTheme {
                 CamSurface(intent.getStringExtra("tool") ?: "Studio") {
-                    Column(Modifier.safeDrawingPadding().padding(16.dp)) {
+                    Column(Modifier.navigationBarsPadding().padding(16.dp)) {
                         if (tool == "Create QR") {
                             OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), label = { Text("Text or link") })
                             Button({ attempt { export(qr(text)) } }, enabled = text.isNotBlank()) { Text("Create QR") }

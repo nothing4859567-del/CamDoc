@@ -26,14 +26,13 @@ fun Modifier.pop(): Modifier {
 @Composable
 fun Splash() {
     var show by remember { mutableStateOf(!splashDone) }
-    LaunchedEffect(Unit) { delay(1400); splashDone = true; show = false }
-    AnimatedVisibility(show, Modifier.zIndex(1f), enter = EnterTransition.None, exit = fadeOut(tween(400))) {
-        Surface(Modifier.fillMaxSize(), color = androidx.compose.ui.graphics.Color(if (Look.light) 0xFFF6F4EF else 0xFF121312)) {
+    LaunchedEffect(Unit) { delay(900); splashDone = true; show = false }
+    AnimatedVisibility(show, Modifier.zIndex(1f), enter = EnterTransition.None, exit = fadeOut(tween(250))) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Box(Modifier.safeDrawingPadding()) {
-                Text("Cam Doc", Modifier.align(Alignment.Center).pop(), fontSize = 40.sp,
-                    color = MaterialTheme.colorScheme.primary)
-                Text("created by\nMUSK", Modifier.align(Alignment.BottomCenter).padding(bottom = androidx.compose.ui.unit.Dp(32f)),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center, letterSpacing = 3.sp)
+                Text("Cam Doc", Modifier.align(Alignment.Center), style = MaterialTheme.typography.headlineMedium)
+                Text("created by MUSK", Modifier.align(Alignment.BottomCenter).padding(bottom = 32.sp.value.toInt().let { androidx.compose.ui.unit.Dp(it.toFloat()) }),
+                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

@@ -142,7 +142,7 @@ class ToolsActivity : ComponentActivity() {
         setContent {
             CamTheme {
                 CamSurface(intent.getStringExtra("tool") ?: "Convert") {
-                    Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
+                    Column(Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
                         Row { Checkbox(useScan, { useScan = it }); Text("Use the latest scan", Modifier.padding(top = 12.dp)) }
                         if (busy) Busy()
                         tools.forEach { name ->

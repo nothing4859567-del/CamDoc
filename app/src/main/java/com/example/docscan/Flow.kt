@@ -121,61 +121,73 @@ fun FlowTools() {
     val prefs = remember { context.getSharedPreferences("favtools", 0) }
     var favs by remember { mutableStateOf(prefs.getStringSet("f", emptySet())!!.toSet()) }
     var query by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("All") }
-    val perRow = maxOf(4, androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp / 100)
     val all = remember { grouped() }
-    val favorite = Section("Favorite", Color(0xFFFDE047), all.flatMap { it.items }.filter { it.tool in favs })
-    val shown = (if (category == "All") listOf(favorite) + all else all.filter { it.title == category })
-        .map { s -> Section(s.title, s.color, s.items.filter { it.label.contains(query, true) }) }
-        .filter { it.items.isNotEmpty() }
+    val every = all.flatMap { it.items }
+    val usual = listOf("Merge", "Compress", "Image → PDF", "Fill", "OCR edit", "ID both sides")
+    val top = if (favs.isEmpty()) usual.mapNotNull { t -> every.find { it.tool == t } }
+        else every.filter { it.tool in favs }
+    fun open(i: Item) = context.startActivity(Intent(context, i.screen).putExtra("tool", i.tool))
+    fun star(i: Item) {
+        favs = if (i.tool in favs) favs - i.tool else favs + i.tool
+        prefs.edit().putStringSet("f", favs).apply()
+    }
+    val line = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
 
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item {
-            Text("Tools", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            Text("Long press to add a favorite", style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+    @Composable
+    fun Line(i: Item) {
+        Row(Modifier.fillMaxWidth().combinedClickable(onClick = { open(i) }, onLongClick = { star(i) })
+            .padding(16.dp, 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(i.icon, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
+            Text(i.label, Modifier.weight(1f).padding(start = 16.dp), style = MaterialTheme.typography.bodyLarge)
+            if (i.tool in favs) Icon(Icons.Rounded.Star, "Favorite", Modifier.size(16.dp),
+                tint = MaterialTheme.colorScheme.primary)
         }
+    }
+
+    LazyColumn(contentPadding = PaddingValues(20.dp, 16.dp, 20.dp, 32.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            TextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
-                leadingIcon = { Icon(Icons.Rounded.Search, null) }, placeholder = { Text("Search tools") },
-                shape = RoundedCornerShape(14.dp), colors = TextFieldDefaults.colors(
-                    focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent))
+            Text("Tools", style = MaterialTheme.typography.headlineMedium)
+            OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(top = 16.dp), singleLine = true,
+                shape = MaterialTheme.shapes.large, leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                placeholder = { Text("Search tools") })
         }
-        item {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(listOf("All") + all.map { it.title }) { name ->
-                    FilterChip(category == name, { category = name }, { Text(name) })
-                }
-            }
-        }
-        items(shown) { section ->
-            CamCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
-                Text(section.title, Modifier.padding(18.dp, 16.dp, 18.dp, 6.dp), color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                section.items.chunked(perRow).forEach { row ->
-                    Row(Modifier.padding(horizontal = 6.dp)) {
-                        row.forEach { item ->
-                            Column(Modifier.weight(1f).press().clip(RoundedCornerShape(18.dp)).combinedClickable(
-                                onClick = {
-                                    context.startActivity(Intent(context, item.screen).putExtra("tool", item.tool))
-                                },
-                                onLongClick = {
-                                    favs = if (item.tool in favs) favs - item.tool else favs + item.tool
-                                    prefs.edit().putStringSet("f", favs).apply()
-                                }).padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Box(Modifier.size(54.dp).clip(RoundedCornerShape(18.dp))
-                                    .background(MaterialTheme.colorScheme.primaryContainer), Alignment.Center) {
-                                    Icon(item.icon, null, Modifier.size(27.dp), tint = MaterialTheme.colorScheme.primary)
-                                }
-                                Text(item.label, Modifier.padding(top = 7.dp), textAlign = TextAlign.Center,
-                                    maxLines = 2, style = MaterialTheme.typography.labelSmall)
+        if (query.isEmpty()) {
+            item { Text(if (favs.isEmpty()) "Often used" else "Favorites",
+                style = MaterialTheme.typography.titleLarge) }
+            items(top.chunked(2)) { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    row.forEach { i ->
+                        Surface(Modifier.weight(1f).height(104.dp).press(), MaterialTheme.shapes.large,
+                            color = MaterialTheme.colorScheme.surfaceVariant, border = line) {
+                            Column(Modifier.combinedClickable(onClick = { open(i) }, onLongClick = { star(i) })
+                                .padding(16.dp), Arrangement.SpaceBetween) {
+                                Icon(i.icon, null, tint = MaterialTheme.colorScheme.primary)
+                                Text(i.label, style = MaterialTheme.typography.titleSmall, maxLines = 1)
                             }
                         }
-                        repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
                     }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
-                Spacer(Modifier.height(10.dp))
             }
         }
+        all.forEach { section ->
+            val list = section.items.filter { it.label.contains(query, true) }
+            if (list.isNotEmpty()) item {
+                Text(section.title, Modifier.padding(top = 12.dp, bottom = 8.dp),
+                    style = MaterialTheme.typography.titleLarge)
+                Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceVariant,
+                    border = line) {
+                    Column {
+                        list.forEachIndexed { n, i ->
+                            if (n > 0) HorizontalDivider(Modifier.padding(start = 54.dp))
+                            Line(i)
+                        }
+                    }
+                }
+            }
+        }
+        item { Text("Long press a tool to add it to favorites", style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }

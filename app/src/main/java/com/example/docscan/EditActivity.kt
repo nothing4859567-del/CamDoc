@@ -59,7 +59,7 @@ class EditActivity : ComponentActivity() {
         setContent {
             CamTheme {
                 CamSurface(intent.getStringExtra("tool") ?: "Edit") {
-                    Column(Modifier.safeDrawingPadding().padding(16.dp)) {
+                    Column(Modifier.navigationBarsPadding().padding(16.dp)) {
                         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             itemsIndexed(list, key = { _, p -> p.index }) { i, page ->
                                 val angle by animateFloatAsState(page.turn.toFloat(), label = "turn")

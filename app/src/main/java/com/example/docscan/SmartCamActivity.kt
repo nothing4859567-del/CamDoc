@@ -16,6 +16,7 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.ui.input.pointer.pointerInput
@@ -423,7 +424,7 @@ class SmartCamActivity : ComponentActivity() {
             Row(Modifier.fillMaxWidth().padding(16.dp), Arrangement.SpaceEvenly, Alignment.CenterVertically) {
                 TextButton({ pages.last().delete(); pages = pages.dropLast(1); armed = true },
                     enabled = pages.isNotEmpty() && !busy) { Text("Retake") }
-                Button({ take() }, Modifier.height(64.dp).width(150.dp), enabled = !busy) { Text("Capture") }
+                Box(Modifier.size(76.dp).press().background(Ui.White, androidx.compose.foundation.shape.CircleShape).padding(5.dp).background(Ui.Black, androidx.compose.foundation.shape.CircleShape).padding(4.dp).background(Ui.White, androidx.compose.foundation.shape.CircleShape).clickable(enabled = !busy, onClickLabel = "Capture") { take() })
                 TextButton({ cancelCount(); saving = true }, enabled = pages.isNotEmpty() && !busy) { Text("Done") }
             }
             var leaving by remember { mutableStateOf(false) }

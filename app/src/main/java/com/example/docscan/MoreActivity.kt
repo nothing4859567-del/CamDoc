@@ -190,7 +190,7 @@ class MoreActivity : ComponentActivity() {
         }
         fun done() { selected = emptySet(); version++ }
 
-        LazyColumn(Modifier.safeDrawingPadding().padding(horizontal = 16.dp)) {
+        LazyColumn(Modifier.navigationBarsPadding().padding(horizontal = 16.dp)) {
             item {
                 if (busy) Busy()
                 (only?.let { listOf(it) } ?: emptyList()).forEach { name ->

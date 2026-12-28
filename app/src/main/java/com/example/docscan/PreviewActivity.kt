@@ -97,21 +97,26 @@ class PreviewActivity : ComponentActivity() {
                     val data by produceState(emptyList<Bitmap>() to "Loading...") {
                         value = withContext(Dispatchers.IO) { preview(file) }
                     }
-                    Column(Modifier.safeDrawingPadding().padding(16.dp)) {
-                        Text(file.name, style = MaterialTheme.typography.titleMedium)
-                        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
-                            Text(data.second)
+                    Column(Modifier.fillMaxSize()) {
+                        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp)) {
+                            if (data.second.isNotEmpty()) Text(data.second)
                             data.first.forEach {
-                                Image(it.asImageBitmap(), null, Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                                    contentScale = ContentScale.FillWidth)
+                                Surface(Modifier.fillMaxWidth().padding(bottom = 16.dp), shadowElevation = 4.dp) {
+                                    Image(it.asImageBitmap(), null, Modifier.fillMaxWidth(),
+                                        contentScale = ContentScale.FillWidth)
+                                }
                             }
                         }
-                        OutlinedTextField(folder, { folder = it }, Modifier.fillMaxWidth(), singleLine = true,
-                            label = { Text("Save folder (phone storage)") })
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button({ save(file, folder) }) { Text("Save") }
-                            OutlinedButton({ send(file, Intent.ACTION_SEND) }) { Text("Share") }
-                            TextButton({ send(file, Intent.ACTION_VIEW) }) { Text("Open") }
+                        Surface(shadowElevation = 12.dp, color = MaterialTheme.colorScheme.surfaceVariant) {
+                            Column(Modifier.navigationBarsPadding().padding(20.dp), Arrangement.spacedBy(10.dp)) {
+                                OutlinedTextField(folder, { folder = it }, Modifier.fillMaxWidth(), singleLine = true,
+                                    label = { Text("Save folder") })
+                                Button({ save(file, folder) }, Modifier.fillMaxWidth().height(52.dp)) { Text("Save") }
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    OutlinedButton({ send(file, Intent.ACTION_SEND) }, Modifier.weight(1f)) { Text("Share") }
+                                    OutlinedButton({ send(file, Intent.ACTION_VIEW) }, Modifier.weight(1f)) { Text("Open") }
+                                }
+                            }
                         }
                     }
                 }

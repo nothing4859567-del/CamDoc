@@ -179,7 +179,7 @@ class ExtraActivity : ComponentActivity() {
         setContent {
             CamTheme {
                 CamSurface(intent.getStringExtra("tool") ?: "Utility") {
-                    Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
+                    Column(Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
                         if (busy) Busy()
                         if (only == null || only == "Add signature") {
                             Text("Sign below")
