@@ -88,7 +88,7 @@ class MainActivity : ComponentActivity() {
 
     private val smart = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (it.resultCode == 2) classicScan() }
-    private fun scan() { smart.launch(Intent(this, SmartCamActivity::class.java).putExtra("folder", folder)) }
+    private fun scan() = classicScan()
 
     private fun classicScan() {
         val options = GmsDocumentScannerOptions.Builder().setGalleryImportAllowed(true)
@@ -96,7 +96,7 @@ class MainActivity : ComponentActivity() {
             .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL).build()
         GmsDocumentScanning.getClient(options).getStartScanIntent(this)
             .addOnSuccessListener { scanned.launch(IntentSenderRequest.Builder(it).build()) }
-            .addOnFailureListener { toast("Could not start the scanner") }
+            .addOnFailureListener { toast("Using the Cam Doc camera"); smart.launch(Intent(this, SmartCamActivity::class.java).putExtra("folder", folder)) }
     }
 
     private fun send(f: File, action: String) {

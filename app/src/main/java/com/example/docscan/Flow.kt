@@ -90,6 +90,7 @@ private fun sections(): List<Section> {
         Section("Study", Color(0xFFFCD34D), listOf(Item("AI summary", "AI summary", Icons.Rounded.AutoAwesome, AiActivity::class.java))),
         Section("Study", Color(0xFFFCD34D), listOf(Item("Templates", "Templates", Icons.Rounded.Description, TemplateActivity::class.java))),
         Section("Organize", Color(0xFFB8F27C), listOf(Item("Batch rename", "Batch rename", Icons.Rounded.DriveFileRenameOutline, BatchActivity::class.java))),
+        Section("Scan", Color(0xFF4FE3D0), listOf(Item("Smart camera", "Smart camera", Icons.Rounded.CameraAlt, SmartCamActivity::class.java))),
         Section("Utility", Color(0xFFC3A6FF), listOf(
             Item("Expense CSV", "Expense CSV export", Icons.Rounded.TableChart, e),
             Item("Backup", "Backup", Icons.Rounded.Backup, e),
