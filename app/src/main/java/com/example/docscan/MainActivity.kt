@@ -204,7 +204,9 @@ class MainActivity : ComponentActivity() {
         }) { pad ->
             Box(Modifier.padding(pad).fillMaxSize()) {
                 AnimatedContent(tab, label = "tab", transitionSpec = {
-                    (fadeIn() + slideInHorizontally { if (targetState > initialState) it / 4 else -it / 4 }) togetherWith fadeOut()
+                    (fadeIn(androidx.compose.animation.core.tween(240, 60)) +
+                        scaleIn(androidx.compose.animation.core.tween(240, 60), initialScale = 0.96f)) togetherWith
+                        fadeOut(androidx.compose.animation.core.tween(90))
                 }) { if (it == 0) Files() else FlowTools() }
             }
         }
@@ -212,10 +214,17 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun Nav(icon: ImageVector, label: String, on: Boolean, click: () -> Unit) {
-        val color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-        Column(Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = click).padding(24.dp, 8.dp),
+        val color by animateColorAsState(
+            if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, label = "color")
+        val pill by animateColorAsState(
+            if (on) MaterialTheme.colorScheme.primaryContainer else Color.Transparent, label = "pill")
+        val width by androidx.compose.animation.core.animateDpAsState(if (on) 64.dp else 40.dp,
+            androidx.compose.animation.core.spring(dampingRatio = 0.6f), label = "width")
+        Column(Modifier.press().clip(RoundedCornerShape(16.dp)).clickable(onClick = click).padding(12.dp, 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(icon, null, tint = color)
+            Box(Modifier.size(width, 30.dp).clip(CircleShape).background(pill), Alignment.Center) {
+                Icon(icon, null, tint = color)
+            }
             Text(label, color = color, style = MaterialTheme.typography.labelSmall)
         }
     }
@@ -272,7 +281,7 @@ class MainActivity : ComponentActivity() {
                     items(last, key = { it.path }) { f ->
                         val image by produceState<ImageBitmap?>(null, f.path, f.lastModified()) {
                             value = withContext(Dispatchers.IO) { thumb(f) } }
-                        Column(Modifier.width(146.dp).press().clickable { open(f) }) {
+                        Column(Modifier.width(146.dp).appear(1).press().clickable { open(f) }) {
                             Surface(Modifier.fillMaxWidth().height(194.dp), shape = MaterialTheme.shapes.small,
                                 color = MaterialTheme.colorScheme.surfaceVariant, shadowElevation = 4.dp,
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
@@ -319,7 +328,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             items(shown.chunked(columns), key = { it[0].path }) { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.animateItem(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     row.forEach { f ->
                         fun toggle() { selected = if (f in selected) selected - f else selected + f }
                         key(f.path) {

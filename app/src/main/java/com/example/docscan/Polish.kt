@@ -24,8 +24,9 @@ fun CamSurface(title: String?, content: @Composable () -> Unit) {
                 Text(title ?: "Cam Doc", Modifier.padding(start = 8.dp), maxLines = 1,
                     overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge)
             }
-            HorizontalDivider()
-            Box(Modifier.weight(1f).fillMaxWidth()) { content() }
+            Surface(Modifier.fillMaxWidth().height(1.dp), shadowElevation = 4.dp,
+                color = MaterialTheme.colorScheme.outlineVariant) {}
+            Box(Modifier.weight(1f).fillMaxWidth().appear(1)) { content() }
         }
     }
 }

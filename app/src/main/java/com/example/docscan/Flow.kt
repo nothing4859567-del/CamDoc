@@ -159,7 +159,7 @@ fun FlowTools() {
             items(top.chunked(2)) { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     row.forEach { i ->
-                        Surface(Modifier.weight(1f).height(104.dp).press(), MaterialTheme.shapes.large,
+                        Surface(Modifier.weight(1f).height(104.dp).appear(1).press(), MaterialTheme.shapes.large, shadowElevation = 4.dp,
                             color = MaterialTheme.colorScheme.surfaceVariant, border = line) {
                             Column(Modifier.combinedClickable(onClick = { open(i) }, onLongClick = { star(i) })
                                 .padding(16.dp), Arrangement.SpaceBetween) {
@@ -177,7 +177,7 @@ fun FlowTools() {
             if (list.isNotEmpty()) item {
                 Text(section.title, Modifier.padding(top = 12.dp, bottom = 8.dp),
                     style = MaterialTheme.typography.titleLarge)
-                Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceVariant,
+                Surface(Modifier.appear(2), shape = MaterialTheme.shapes.large, shadowElevation = 2.dp, color = MaterialTheme.colorScheme.surfaceVariant,
                     border = line) {
                     Column {
                         list.forEachIndexed { n, i ->
