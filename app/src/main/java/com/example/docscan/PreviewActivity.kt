@@ -109,11 +109,21 @@ class PreviewActivity : ComponentActivity() {
                         }
                         Surface(shadowElevation = 12.dp, color = MaterialTheme.colorScheme.surfaceVariant) {
                             Column(Modifier.navigationBarsPadding().padding(20.dp), Arrangement.spacedBy(10.dp)) {
+                                var name by remember { mutableStateOf(file.nameWithoutExtension) }
+                                fun named(): File {
+                                    val clean = name.replace(Regex("[\\\\/:*?\"<>|]"), "_").trim().ifEmpty { file.nameWithoutExtension }
+                                    val target = File(file.parentFile, "$clean.${file.extension}")
+                                    if (target != file) file.copyTo(target, true)
+                                    return target
+                                }
+                                Text("${maxOf(1, file.length() / 1024)} KB", style = MaterialTheme.typography.bodySmall)
+                                OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), singleLine = true,
+                                    label = { Text("File name") })
                                 OutlinedTextField(folder, { folder = it }, Modifier.fillMaxWidth(), singleLine = true,
                                     label = { Text("Save folder") })
-                                Button({ save(file, folder) }, Modifier.fillMaxWidth().height(52.dp)) { Text("Save") }
+                                Button({ save(named(), folder) }, Modifier.fillMaxWidth().height(52.dp)) { Text("Save") }
                                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    OutlinedButton({ send(file, Intent.ACTION_SEND) }, Modifier.weight(1f)) { Text("Share") }
+                                    OutlinedButton({ send(named(), Intent.ACTION_SEND) }, Modifier.weight(1f)) { Text("Share") }
                                     OutlinedButton({ send(file, Intent.ACTION_VIEW) }, Modifier.weight(1f)) { Text("Open") }
                                 }
                             }

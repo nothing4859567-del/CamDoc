@@ -32,8 +32,11 @@ class PdfToolsActivity : ComponentActivity() {
     private var tool = ""
     private var result: File? = null
 
+    private var pending by mutableStateOf<Uri?>(null)
     private val pick = registerForActivityResult(GalleryPick()) {
-        if (it.isNotEmpty()) run(it)
+        if (it.isNotEmpty()) {
+            if (tool in listOf("Reorder / Extract", "Delete pages", "Rotate")) pending = it[0] else run(it)
+        }
     }
     private val save = registerForActivityResult(
         ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
@@ -159,7 +162,7 @@ class PdfToolsActivity : ComponentActivity() {
         val direct = intent.getStringExtra("tool")
         if (savedInstanceState == null && direct != null && !intent.hasExtra("uris")) {
             tool = direct
-            if (direct in listOf("Merge", "Split", "Compress", "Page number")) pick.launch(arrayOf("application/pdf"))
+            if (direct in listOf("Merge", "Split", "Compress", "Page number", "Reorder / Extract", "Delete pages", "Rotate")) pick.launch(arrayOf("application/pdf"))
         }
         if (savedInstanceState == null) intent.getParcelableArrayListExtra<Uri>("uris")?.let { tool = intent.getStringExtra("tool")!!; value = intent.getStringExtra("value") ?: ""; run(it) }
         val tools = intent.getStringExtra("tool")?.let { listOf(it) } ?: listOf("Merge", "Reorder / Extract", "Delete pages", "Split", "Rotate",
@@ -171,6 +174,9 @@ class PdfToolsActivity : ComponentActivity() {
                         OutlinedTextField(value, { value = it }, Modifier.fillMaxWidth(), singleLine = true,
                             label = { Text("Page (3,1,5-7) / password / watermark") })
                         if (busy) Busy()
+                        pending?.let { u ->
+                            PagePicker(u, tool, { pending = null }) { chosen -> pending = null; value = chosen; run(listOf(u)) }
+                        }
                         tools.forEach { name ->
                             Button({ tool = name; pick.launch(arrayOf("application/pdf")) },
                                 Modifier.fillMaxWidth(), enabled = !busy) { Text(name) }

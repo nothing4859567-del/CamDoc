@@ -99,7 +99,7 @@ private fun sections(): List<Section> {
 
 private fun grouped(): List<Section> {
     val old = sections()
-    val items = old.flatMap { it.items }.filter { it.tool != "ID card" }
+    val items = old.flatMap { it.items }.filter { it.tool !in listOf("ID card", "Add signature", "Backup") }
     fun titled(vararg t: String) = old.filter { it.title in t }.flatMap { it.items }.map { it.label }
     val image = titled("Image") + listOf("Job photo", "Signature size", "Collage", "Photo sheet")
     val pdf = titled("PDF tools", "PDF plus", "Forms", "Edit") +
